@@ -1,0 +1,66 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { ApiError, messageOf, type Status, type TaskInput } from "@/lib/api";
+import { priorities, statuses } from "@/lib/config";
+
+type Props = { heading: string; start: TaskInput; onSave: (task: TaskInput) => Promise<void>; onClose: () => void };
+type Errors = Partial<Record<keyof TaskInput, string>>;
+
+function validate(task: TaskInput) {
+  const errors: Errors = {};
+  if (!task.title) errors.title = "Write a title";
+  else if (task.title.length > 120) errors.title = "Keep the title under 120 characters";
+  if (task.description.length > 1000) errors.description = "Keep the description under 1000 characters";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(task.dueDate)) errors.dueDate = "Choose a real due date";
+  return errors;
+}
+
+export function TaskForm({ heading, start, onSave, onClose }: Props) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [errors, setErrors] = useState<Errors>({});
+  const [problem, setProblem] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { dialog.current?.showModal(); }, []);
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget, data = new FormData(form), read = (name: string) => String(data.get(name) ?? "").trim();
+    const task: TaskInput = { title: read("title"), description: read("description"), priority: read("priority") as TaskInput["priority"], dueDate: read("dueDate"), status: read("status") as Status };
+    const found = validate(task);
+    setErrors(found);
+    setProblem("");
+    const first = Object.keys(found)[0];
+    if (first) return (form.elements.namedItem(first) as HTMLElement).focus();
+    setBusy(true);
+    try {
+      await onSave(task);
+    } catch (e) {
+      if (e instanceof ApiError) setErrors(e.errors);
+      setProblem(messageOf(e));
+      setBusy(false);
+    }
+  }
+  const mark = (name: keyof TaskInput) => ({ name, id: `task-${name}`, "aria-invalid": Boolean(errors[name]), "aria-describedby": errors[name] ? `${name}-error` : undefined });
+  const note = (name: keyof TaskInput) => errors[name] && <p id={`${name}-error`} className="field-error text-sm font-semibold text-danger">{errors[name]}</p>;
+
+  return (
+    <dialog ref={dialog} onClose={onClose} className="panel m-auto w-[min(92vw,32rem)] p-6 backdrop:bg-black/50" aria-labelledby="form-title">
+      <form onSubmit={submit} noValidate className="grid gap-4">
+        <h2 id="form-title" className="text-2xl font-extrabold">{heading}</h2>
+        <div className="grid gap-1"><label htmlFor="task-title" className="font-semibold">Title</label><input {...mark("title")} className="field" dir="auto" autoFocus defaultValue={start.title} />{note("title")}</div>
+        <div className="grid gap-1"><label htmlFor="task-description" className="font-semibold">Description (optional)</label><textarea {...mark("description")} className="field" dir="auto" rows={3} defaultValue={start.description} />{note("description")}</div>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid content-start gap-1"><label htmlFor="task-dueDate" className="font-semibold">Due date</label><input {...mark("dueDate")} type="date" className="field" defaultValue={start.dueDate} />{note("dueDate")}</div>
+          <div className="grid content-start gap-1"><label htmlFor="task-priority" className="font-semibold">Priority</label><select {...mark("priority")} className="field" defaultValue={start.priority}>{priorities.map((p) => <option key={p}>{p}</option>)}</select></div>
+          <div className="grid content-start gap-1"><label htmlFor="task-status" className="font-semibold">Status</label><select {...mark("status")} className="field" defaultValue={start.status ?? "Pending"}>{statuses.map((s) => <option key={s}>{s}</option>)}</select></div>
+        </div>
+        {problem && <p role="alert" className="text-danger">{problem}</p>}
+        <div className="flex justify-end gap-2">
+          <button type="button" className="btn btn-quiet" onClick={() => dialog.current?.close()}>Cancel</button>
+          <button className="btn" disabled={busy}>{busy ? "Saving…" : "Save task"}</button>
+        </div>
+      </form>
+    </dialog>
+  );
+}
