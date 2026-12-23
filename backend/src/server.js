@@ -1,0 +1,21 @@
+import cors from "cors";
+import express from "express";
+import { config } from "./config.js";
+import { errorHandler, notFound } from "./middleware/errors.js";
+import { tasks } from "./routes/tasks.js";
+
+const app = express();
+app.set("trust proxy", 1);
+app.disable("x-powered-by");
+app.use(cors({ origin: config.frontendUrls }));
+app.use(express.json({ limit: "100kb" }));
+
+app.get("/", (req, res) => res.json({ message: "Student Task Tracker API is running", tasks: "/api/tasks" }));
+app.use("/api/tasks", tasks);
+app.use(notFound);
+app.use(errorHandler);
+
+// Vercel starts the exported app itself. Everywhere else, listen on PORT.
+if (!process.env.VERCEL) app.listen(config.port, () => console.log(`API running on http://localhost:${config.port}`));
+
+export default app;
