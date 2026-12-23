@@ -1,6 +1,6 @@
 "use client";
 
-import { Bot, ListChecks, LogOut } from "lucide-react";
+import { Bot, ListChecks, LogOut, Timer } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ThemePicker } from "@/components/theme-picker";
@@ -9,6 +9,7 @@ import { app } from "@/lib/config";
 
 const links = [
   { href: "/tasks", label: "Tasks", icon: ListChecks },
+  { href: "/focus", label: "Focus", icon: Timer },
   { href: "/assistant", label: "Assistant", icon: Bot },
 ];
 
@@ -21,7 +22,7 @@ export function Header() {
         <Link href="/" className="font-display text-lg font-extrabold sm:text-xl">{app.name}</Link>
         <nav aria-label="Main" className="order-last flex w-full gap-1 sm:order-none sm:w-auto">
           {links.map(({ href, label, icon: Icon }) => (
-            <Link key={href} href={href} aria-current={path === href ? "page" : undefined} className={`flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg px-3 font-semibold transition-colors duration-150 ${path === href ? "bg-brand text-brand-ink" : "text-muted hover:bg-canvas hover:text-ink"}`}>
+            <Link key={href} href={href} aria-current={path === href ? "page" : undefined} className={`flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg px-2 sm:px-3 font-semibold transition-colors duration-150 ${path === href ? "bg-brand text-brand-ink" : "text-muted hover:bg-canvas hover:text-ink"}`}>
               <Icon size={18} aria-hidden /> {label}
             </Link>
           ))}

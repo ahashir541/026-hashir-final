@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { Hero } from "@/components/home/hero";
+import { HorizonDemo } from "@/components/home/horizon-demo";
 import { VoiceDemo } from "@/components/home/voice-demo";
 import { InkCanvas } from "@/components/ink-canvas";
 import { ThemePicker } from "@/components/theme-picker";
@@ -20,6 +21,14 @@ export default function Home() {
       </header>
       <main>
         <Hero />
+
+        <section className="mx-auto max-w-6xl px-5 pt-20 md:pt-28">
+          <div className="reveal max-w-3xl">
+            <h2 className="text-4xl font-extrabold sm:text-6xl">{app.home.horizonTitle}</h2>
+            <p className="mt-5 max-w-prose text-lg text-muted">{app.home.horizonText}</p>
+          </div>
+          <div className="mt-10"><HorizonDemo /></div>
+        </section>
 
         <section id="how" className="mx-auto max-w-6xl scroll-mt-6 px-5 py-20 md:py-28">
           <h2 className="reveal max-w-3xl text-4xl font-extrabold sm:text-6xl">{app.home.stepsTitle}</h2>
@@ -41,6 +50,18 @@ export default function Home() {
               <p className="mt-5 max-w-prose text-lg text-muted">{app.home.voice.text}</p>
             </div>
             <VoiceDemo />
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-6xl px-5 py-20 md:py-28">
+          <h2 className="reveal max-w-3xl text-4xl font-extrabold sm:text-6xl">{app.home.featuresTitle}</h2>
+          <div className="mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+            {app.home.features.map(([group, ...names]) => (
+              <div key={group}>
+                <h3 className="border-b-4 border-brand pb-2 text-2xl font-extrabold">{group}</h3>
+                <ul>{names.map((name) => <li key={name} className="row border-b border-line py-3">{name}</li>)}</ul>
+              </div>
+            ))}
           </div>
         </section>
 
