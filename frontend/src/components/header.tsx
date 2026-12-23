@@ -17,8 +17,8 @@ export function Header() {
   const session = useSession();
   return (
     <header className="border-b border-line bg-surface">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-5 py-3">
-        <Link href="/" className="font-display text-xl font-extrabold">{app.name}</Link>
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-5 sm:gap-x-6 py-3">
+        <Link href="/" className="font-display text-lg font-extrabold sm:text-xl">{app.name}</Link>
         <nav aria-label="Main" className="order-last flex w-full gap-1 sm:order-none sm:w-auto">
           {links.map(({ href, label, icon: Icon }) => (
             <Link key={href} href={href} aria-current={path === href ? "page" : undefined} className={`flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg px-3 font-semibold transition-colors duration-150 ${path === href ? "bg-brand text-brand-ink" : "text-muted hover:bg-canvas hover:text-ink"}`}>

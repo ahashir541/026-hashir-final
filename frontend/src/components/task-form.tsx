@@ -50,10 +50,10 @@ export function TaskForm({ heading, start, onSave, onClose }: Props) {
         <h2 id="form-title" className="text-2xl font-extrabold">{heading}</h2>
         <div className="grid gap-1"><label htmlFor="task-title" className="font-semibold">Title</label><input {...mark("title")} className="field" dir="auto" autoFocus defaultValue={start.title} />{note("title")}</div>
         <div className="grid gap-1"><label htmlFor="task-description" className="font-semibold">Description (optional)</label><textarea {...mark("description")} className="field" dir="auto" rows={3} defaultValue={start.description} />{note("description")}</div>
-        <div className="grid gap-4 sm:grid-cols-3">
-          <div className="grid content-start gap-1"><label htmlFor="task-dueDate" className="font-semibold">Due date</label><input {...mark("dueDate")} type="date" className="field" defaultValue={start.dueDate} />{note("dueDate")}</div>
-          <div className="grid content-start gap-1"><label htmlFor="task-priority" className="font-semibold">Priority</label><select {...mark("priority")} className="field" defaultValue={start.priority}>{priorities.map((p) => <option key={p}>{p}</option>)}</select></div>
-          <div className="grid content-start gap-1"><label htmlFor="task-status" className="font-semibold">Status</label><select {...mark("status")} className="field" defaultValue={start.status ?? "Pending"}>{statuses.map((s) => <option key={s}>{s}</option>)}</select></div>
+        <div className="grid gap-4 sm:grid-cols-[1.3fr_1fr_1fr]">
+          <div className="grid min-w-0 content-start gap-1"><label htmlFor="task-dueDate" className="font-semibold">Due date</label><input {...mark("dueDate")} type="date" className="field" defaultValue={start.dueDate} />{note("dueDate")}</div>
+          <div className="grid min-w-0 content-start gap-1"><label htmlFor="task-priority" className="font-semibold">Priority</label><select {...mark("priority")} className="field" defaultValue={start.priority}>{priorities.map((p) => <option key={p}>{p}</option>)}</select></div>
+          <div className="grid min-w-0 content-start gap-1"><label htmlFor="task-status" className="font-semibold">Status</label><select {...mark("status")} className="field" defaultValue={start.status ?? "Pending"}>{statuses.map((s) => <option key={s}>{s}</option>)}</select></div>
         </div>
         {problem && <p role="alert" className="text-danger">{problem}</p>}
         <div className="flex justify-end gap-2">
