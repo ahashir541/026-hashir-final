@@ -11,11 +11,6 @@ export const app = {
   tagline: "Every course. Every deadline. One place.",
   description: "For students at any university. Add your courses, bring in your university calendar, and see each assignment and paper before it is due.",
   home: {
-    notes: [
-      { title: "Database Systems", color: "lime", items: ["Submit the lab report", "Revise SQL joins"] },
-      { title: "Calculus II", color: "sky", items: ["Finish problem set 6", "Read chapter four"] },
-      { title: "Contract Law paper", color: "coral", items: ["Offer and acceptance", "Past paper, one hour"] },
-    ],
     stepsTitle: "Set up once, then just study",
     steps: [
       ["Add your courses", "Name your university and give each course a notebook."],

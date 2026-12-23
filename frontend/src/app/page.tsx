@@ -1,30 +1,20 @@
 import { ArrowRight } from "lucide-react";
-import type { Metadata } from "next";
 import Link from "next/link";
 import { Hero } from "@/components/home/hero";
 import { HorizonDemo } from "@/components/home/horizon-demo";
 import { VoiceDemo } from "@/components/home/voice-demo";
 import { InkCanvas } from "@/components/ink-canvas";
+import { Header } from "@/components/header";
 import { DeskCover } from "@/components/desk-cover";
-import { ThemePicker } from "@/components/theme-picker";
 import { app } from "@/lib/config";
 
-export const metadata: Metadata = { title: "About | Student Task Tracker" };
-
-export default function About() {
+/** The first page: what the app is, and a way into each part. */
+export default function Home() {
   return (
     <>
-      <main>
-        <Hero>
-          <header className="mx-auto flex max-w-4xl items-center justify-between gap-2 rounded-full bg-white/80 py-1.5 pl-5 pr-1.5 shadow-lg backdrop-blur">
-            <span className="font-display text-lg font-medium leading-none sm:text-2xl">{app.name}</span>
-            <div className="flex items-center gap-1">
-              <a href="#how" className="hidden min-h-11 items-center px-3 font-semibold hover:underline sm:flex">How it works</a>
-              <ThemePicker />
-              <Link href="/login" className="btn btn-hero shrink-0">Sign in</Link>
-            </div>
-          </header>
-        </Hero>
+      <Header />
+      <main className="pb-24 lg:pb-0">
+        <Hero />
 
         <section className="mx-auto max-w-6xl px-5 pt-20 md:pt-28">
           <div className="reveal max-w-3xl">

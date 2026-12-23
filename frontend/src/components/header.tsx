@@ -21,7 +21,7 @@ const links = [
 export function Header() {
   const path = usePathname();
   const session = useSession();
-  const open = (href: string) => path === href || (path === "/" && href === "/tasks");
+  const open = (href: string) => path === href;
   const look = (href: string) => (open(href) ? "bg-ink text-white" : "hover:bg-brand-soft");
   return (
     <header className="sticky top-2 z-20 mx-3 mt-2 flex max-w-6xl items-center justify-between gap-2 rounded-full border border-line bg-surface py-1 pl-5 pr-1.5 shadow-[0_10px_30px_-16px_rgb(30_40_60/0.4)] xl:mx-auto">

@@ -2,7 +2,7 @@
 
 Final term project, Web Technologies Lab. Syed Hashir Ali, roll number 2622-4CS-026. Option A.
 
-A task tracker for students of any university. The link opens straight on the task list: add, edit, finish and delete tasks, see how many are pending, search and filter.
+A task tracker for students of any university. The homepage leads to every part. On the task page you can add, edit, finish and delete tasks, see how many are pending, search and filter.
 
 **Live app:** https://task-tracker-026.vercel.app
 **Live API:** https://task-tracker-api-026.vercel.app/api/tasks
