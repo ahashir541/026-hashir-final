@@ -24,7 +24,7 @@ export function TaskForm({ heading, start, courses, onSave, onClose }: Props) {
   const [busy, setBusy] = useState(false);
   const [priority, setPriority] = useState(start.priority);
   const [hint, setHint] = useState<Hint | "asking" | null>(null);
-  const asked = useRef("");
+  const asked = useRef(start.title + start.dueDate);
 
   /** Suggests a priority once the title and the day are known. It never changes the student's choice by itself. */
   async function suggest(form: HTMLFormElement | null) {
@@ -75,15 +75,14 @@ export function TaskForm({ heading, start, courses, onSave, onClose }: Props) {
           <div className="grid min-w-0 content-start gap-1"><label htmlFor="task-priority" className="font-semibold">Priority</label><select {...mark("priority")} className="field" value={priority} onChange={(e) => setPriority(e.target.value as TaskInput["priority"])}>{priorities.map((p) => <option key={p}>{p}</option>)}</select></div>
           <div className="grid min-w-0 content-start gap-1"><label htmlFor="task-status" className="font-semibold">Status</label><select {...mark("status")} className="field" defaultValue={start.status ?? "Pending"}>{statuses.map((s) => <option key={s}>{s}</option>)}</select></div>
         </div>
-        {hint && (
-          <div role="status" className="priority-hint flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-brand-soft px-4 py-2">
-            <WandSparkles size={18} className="shrink-0 text-brand" aria-hidden />
-            {hint === "asking" ? <p>Thinking about the priority…</p> : <>
-              <p className="min-w-0 flex-1 break-words"><strong>{hint.priority} priority suggested.</strong> {hint.reason}</p>
-              {hint.priority === priority ? <span className="font-semibold text-brand">Selected</span> : <button type="button" className="btn !min-h-10" onClick={() => setPriority(hint.priority)}>Use {hint.priority}</button>}
-            </>}
-          </div>
-        )}
+        {/* Always shown with a fixed height, so that the Save button never moves while it is being pressed. */}
+        <div role="status" className="priority-hint flex min-h-20 flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-brand-soft px-4 py-2">
+          <WandSparkles size={18} className="shrink-0 text-brand" aria-hidden />
+          {!hint ? <p>AI suggests a priority from the title and due date.</p> : hint === "asking" ? <p>Thinking about the priority…</p> : <>
+            <p className="min-w-0 flex-1 break-words"><strong>{hint.priority} priority suggested.</strong> {hint.reason}</p>
+            {hint.priority === priority ? <span className="font-semibold text-brand">Selected</span> : <button type="button" className="btn !min-h-10" onClick={() => setPriority(hint.priority)}>Use {hint.priority}</button>}
+          </>}
+        </div>
         {problem && <p role="alert" className="text-danger">{problem}</p>}
         <div className="flex justify-end gap-2">
           <button type="button" className="btn btn-quiet" onClick={() => dialog.current?.close()}>Cancel</button>
