@@ -1,0 +1,10 @@
+import { Router } from "express";
+import { rateLimit } from "express-rate-limit";
+import { chat, draft } from "../controllers/assistant.js";
+
+export const assistant = Router();
+
+// Protects the free AI quota.
+assistant.use(rateLimit({ windowMs: 60_000, limit: 15, standardHeaders: true, legacyHeaders: false, message: { message: "Too many questions. Wait a minute." } }));
+assistant.post("/", chat);
+assistant.post("/draft", draft);
