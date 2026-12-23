@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { rateLimit } from "express-rate-limit";
-import { chat, draft, plan, steps } from "../controllers/assistant.js";
+import { chat, draft, guide, plan, routine, steps } from "../controllers/assistant.js";
 
 export const assistant = Router();
 
@@ -9,4 +9,6 @@ assistant.use(rateLimit({ windowMs: 60_000, limit: 15, standardHeaders: true, le
 assistant.post("/", chat);
 assistant.post("/draft", draft);
 assistant.post("/steps", steps);
+assistant.post("/guide", guide);
 assistant.post("/plan", plan);
+assistant.post("/routine", routine);

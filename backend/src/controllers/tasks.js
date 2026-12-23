@@ -18,6 +18,9 @@ const toTask = (row) => ({
   courseId: row.course_id,
   readiness: row.readiness,
   readinessAt: row.readiness_at,
+  repeats: row.repeats,
+  score: row.score,
+  weight: row.weight,
   source: row.source,
   link: row.link,
   completedAt: row.completed_at,
@@ -81,6 +84,22 @@ export async function createTask(req, res, next) {
   }
 }
 
+/** Finishing a repeating task creates the next one. The finished one stops repeating, so it cannot create two. */
+async function addNext(row) {
+  const claimed = await db.from("tasks").update({ repeats: "Never" }).eq("id", row.id).neq("repeats", "Never").select("id").maybeSingle();
+  if (claimed.error) throw claimed.error;
+  if (!claimed.data) return;
+  const due = new Date(row.due_date);
+  if (row.repeats === "Monthly") {
+    const day = due.getUTCDate();
+    due.setUTCMonth(due.getUTCMonth() + 1);
+    if (due.getUTCDate() !== day) due.setUTCDate(0); // 31 January is followed by the last day of February
+  } else due.setUTCDate(due.getUTCDate() + (row.repeats === "Weekly" ? 7 : 1));
+  const { user_id, title, description, priority, kind, course_id, weight, repeats, steps } = row;
+  const { error } = await db.from("tasks").insert({ user_id, title, description, priority, kind, course_id, weight, repeats, steps: steps.map((s) => ({ ...s, done: false })), due_date: due.toISOString().slice(0, 10) });
+  if (error) throw error;
+}
+
 // PUT /api/tasks/:id (whole task) and PATCH /api/tasks/:id (some fields)
 export async function updateTask(req, res, next) {
   try {
@@ -92,6 +111,10 @@ export async function updateTask(req, res, next) {
     if (wrongCourse(error)) return res.status(400).json(COURSE_ERROR);
     if (error) throw error;
     if (!data) return res.status(404).json(NOT_FOUND);
+    if (data.status === "Done" && data.repeats !== "Never") {
+      await addNext(data);
+      data.repeats = "Never";
+    }
     res.json(toTask(data));
   } catch (err) {
     next(err);
