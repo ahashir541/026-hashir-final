@@ -6,7 +6,7 @@ import { themes } from "@/lib/config";
 import { readable, savePrefs, usePrefs, type Prefs } from "@/lib/prefs";
 
 const sizes = [["small", "Small"], ["normal", "Normal"], ["large", "Large"]] as const;
-const parts = [["cover", "Desk picture"], ["question", "Daily paper question"], ["sentence", "One-sentence box"], ["week", "Seven-day strip"]] as const;
+const parts = [["cover", "Desk picture"], ["question", "Daily paper question"], ["sentence", "Assistant bar"], ["week", "Seven-day strip"]] as const;
 
 /** Applies the saved look to the page that is open. The same rules run in the page head on the next visit. */
 function show(p: Prefs) {

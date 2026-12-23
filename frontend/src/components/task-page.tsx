@@ -4,7 +4,7 @@ import { CalendarRange, ChartNoAxesColumn, Columns2, Grid2x2, Command as Command
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { api, messageOf, useSession, type Task, type TaskChanges, type TaskInput } from "@/lib/api";
+import { api, messageOf, useSession, type AiAction, type Task, type TaskChanges, type TaskInput } from "@/lib/api";
 import { burst } from "@/lib/burst";
 import { dueText } from "@/lib/dates";
 import { getPrefs, usePrefs } from "@/lib/prefs";
@@ -18,7 +18,7 @@ import { LoadError, Loading } from "./load-state";
 import { ReadinessCard, needsAnswer } from "./readiness";
 import { ProgressView } from "./progress-view";
 import { Matrix } from "./matrix";
-import { QuickAdd } from "./quick-add";
+import { AiBar } from "./quick-add";
 import { StepsDialog } from "./steps-dialog";
 import { TaskFilters } from "./task-filters";
 import { TaskForm } from "./task-form";
@@ -110,6 +110,34 @@ function Tasks({ guest, startCourse }: { guest: boolean; startCourse: string }) 
     setNotice({ text: "Task deleted." });
   }
 
+  /** Does what the assistant understood. Undo takes all of it back; a deletion always asks first. */
+  async function operate(actions: AiAction[]) {
+    const said: string[] = [], back: (() => Promise<unknown>)[] = [];
+    let again = false;
+    for (const action of actions) {
+      if (action.do === "open") { router.push(`/${action.page}`); continue; }
+      if (action.do === "add") {
+        const input = { ...empty, ...action.task };
+        if (!input.dueDate) { setForm({ start: input }); continue; } // the student picks the day
+        const saved = await api.create(input);
+        put(saved);
+        said.push(`Added “${saved.title}”, ${dueText(saved.dueDate).toLowerCase()}.`);
+        back.push(async () => { await api.remove(saved.id); drop(saved.id); });
+        continue;
+      }
+      const task = tasks!.find((t) => t.id === action.id);
+      if (!task) continue;
+      if (action.do === "delete") { setDeleting(task); continue; }
+      put(await api.patch(task.id, action.changes));
+      const { status, ...others } = action.changes;
+      said.push(status ? `“${task.title}” is ${status.toLowerCase()}.` : `“${task.title}” updated.`);
+      if (status === "Done" && task.repeats !== "Never") again = true;
+      back.push(async () => { put(await api.patch(task.id, Object.fromEntries([...(status ? ["status"] : []), ...Object.keys(others)].map((key) => [key, task[key as keyof Task]])))); });
+    }
+    if (again) reload();
+    if (said.length) setNotice({ text: said.join(" "), undo: again ? undefined : () => { setNotice(null); Promise.all(back.map((f) => f())).then(() => setNotice({ text: "Undone." }), (e) => setError(messageOf(e))); } });
+  }
+
   const term = search.trim().toLowerCase();
   const matching = tasks.filter((t) => `${t.title} ${t.description}`.toLowerCase().includes(term));
   const shown = matching.filter((t) => (!day || t.dueDate === day) && (!course || t.courseId === course));
@@ -143,6 +171,7 @@ function Tasks({ guest, startCourse }: { guest: boolean; startCourse: string }) 
       {!guest && profile && !courses.length && <p>Next, <Link href="/courses" className="font-semibold text-brand underline underline-offset-4">add your courses</Link> or <Link href="/connect" className="font-semibold text-brand underline underline-offset-4">connect your university</Link>.</p>}
       {problem && <p role="alert" className="text-danger">{problem} <Link href="/connect" className="font-semibold underline underline-offset-4">Check the connection</Link></p>}
       {paper && !hide.includes("question") && <ReadinessCard key={paper.id} paper={paper} onAnswer={async (readiness) => { put(await api.patch(paper.id, { readiness })); }} />}
+      {!hide.includes("sentence") && <AiBar onActions={operate} />}
       <div className="flex flex-wrap items-center gap-2 border-b border-line">
         <div className="flex flex-wrap" role="group" aria-label="View">
           {views.map(([name, Icon]) => (
@@ -168,7 +197,6 @@ function Tasks({ guest, startCourse }: { guest: boolean; startCourse: string }) 
       {view === "Horizon" && <Horizon items={tasks.filter((t) => t.status === "Pending")} onOpen={(id) => edit(tasks.find((t) => t.id === id)!)} onMove={(id, dueDate) => { const t = tasks.find((x) => x.id === id)!; quick(t, { dueDate }, `“${t.title}” moved. ${dueText(dueDate)}.`, { dueDate: t.dueDate }); }} />}
       {view === "Matrix" && <Matrix tasks={tasks} courses={courses} onOpen={edit} />}
       {view === "Progress" && <ProgressView tasks={tasks} />}
-      {!hide.includes("sentence") && <QuickAdd onDraft={(start) => setForm({ start: { ...empty, ...start } })} />}
       {guest && <p>This is the shared guest list, so anyone can change it. <Link href="/login?mode=signup" className="font-semibold text-brand underline underline-offset-4">Create an account</Link> for a private one, or see <Link href="/about" className="font-semibold text-brand underline underline-offset-4">what the app can do</Link>.</p>}
 
       <div role="status" className="fixed inset-x-0 bottom-5 z-30 mx-auto w-fit max-w-[92vw]">

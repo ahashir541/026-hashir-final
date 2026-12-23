@@ -161,9 +161,9 @@
   *, *::before, *::after, ::backdrop { animation: none !important; transition: none !important; }
 }
 
-/* Choices from "Make it yours". */
-[data-size="small"] { font-size: 93.75%; }
-[data-size="large"] { font-size: 112.5%; }
+/* Choices from "Make it yours". A computer screen shows more at once; phones keep 16px so fields do not zoom. */
+@media (min-width: 64rem) { html { font-size: 93.75%; } [data-size="small"] { font-size: 87.5%; } }
+[data-size="large"] { font-size: 109.375%; }
 [data-compact="yes"] .task-card { gap: 0.25rem; padding: 0.75rem; }
 [data-compact="yes"] .task-card h3 { font-size: 1rem; }
 [data-compact="yes"] .task-card p { font-size: 0.875rem; }
