@@ -1,0 +1,167 @@
+@import "tailwindcss";
+
+/* Colour schemes: light-dark(light, dark). Change these to re-theme the whole app for a new problem. */
+:root {
+  color-scheme: light dark;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --surface: light-dark(#ffffff, color-mix(in srgb, var(--brand) 8%, #161616));
+  --ink: light-dark(#17201d, #eef1ef);
+  --accent: light-dark(#a84808, #f5ad75);
+  --danger: light-dark(#b3261e, #ffa79f);
+}
+:root, [data-theme="forest"] {
+  --canvas: light-dark(#f1f6f2, #0f1613);
+  --muted: light-dark(#4f5f57, #a6b5ad);
+  --line: light-dark(#cfdcd3, #2f3b35);
+  --brand: light-dark(#0c5a3e, #7fd9b0);
+  --brand-ink: light-dark(#ffffff, #0a2118);
+  --brand-soft: light-dark(#d3ecdf, #1f3b2f);
+  --hero: light-dark(#0c5a3e, #0d4631);
+  --hero-ink: #ffffff;
+  --pop: #ffd02e;
+}
+[data-theme="ocean"] {
+  --canvas: light-dark(#f0f5fb, #0d131b);
+  --muted: light-dark(#4d5d70, #a5b3c4);
+  --line: light-dark(#cbd9e8, #2a3646);
+  --brand: light-dark(#0b4aa2, #8fc0ff);
+  --brand-ink: light-dark(#ffffff, #071c38);
+  --brand-soft: light-dark(#d5e6fb, #1a3152);
+  --hero: light-dark(#0b4aa2, #0c3a7c);
+  --hero-ink: #ffffff;
+  --pop: #ff9f68;
+}
+[data-theme="berry"] {
+  --canvas: light-dark(#fbf2f5, #190f13);
+  --muted: light-dark(#6b5059, #c5aab3);
+  --line: light-dark(#ead0d9, #44303a);
+  --brand: light-dark(#a00f4d, #ff9fc2);
+  --brand-ink: light-dark(#ffffff, #3a0519);
+  --brand-soft: light-dark(#fbdce7, #4a1f31);
+  --hero: light-dark(#a00f4d, #7d0d3d);
+  --hero-ink: #ffffff;
+  --pop: #5ff0d0;
+}
+[data-theme="marigold"] {
+  --canvas: light-dark(#fdf7e6, #16130b);
+  --muted: light-dark(#62573c, #bdb196);
+  --line: light-dark(#e8dbb4, #3f3724);
+  --brand: light-dark(#754600, #ffcb3d);
+  --brand-ink: light-dark(#ffffff, #261b00);
+  --brand-soft: light-dark(#ffe9ad, #3f3212);
+  --hero: #ffc21f;
+  --hero-ink: #1f1800;
+  --pop: #c01f2e;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-soft: var(--brand-soft);
+  --color-accent: var(--accent);
+  --color-danger: var(--danger);
+  --color-hero: var(--hero);
+  --color-hero-ink: var(--hero-ink);
+  --color-pop: var(--pop);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-heading);
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { background: var(--canvas); color: var(--ink); }
+  h1, h2, h3 { font-family: var(--font-heading); text-wrap: balance; letter-spacing: -0.025em; }
+  ::selection { background: var(--pop); color: var(--hero); }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; opacity: 0.6; }
+  :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+}
+
+@layer components {
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 1rem; border-radius: 0.5rem; font-weight: 700; background: var(--brand); color: var(--brand-ink); transition: transform 180ms var(--ease), box-shadow 180ms var(--ease), background-color 180ms, border-color 180ms; }
+  .btn-danger { background: var(--danger); color: var(--surface); }
+  .btn-quiet { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  .field { width: 100%; min-height: 2.75rem; padding: 0.5rem 0.75rem; border: 1px solid var(--line); border-radius: 0.5rem; background: var(--surface); color: var(--ink); }
+  .btn-hero { background: var(--hero-ink); color: var(--hero); }
+  .btn-hero-quiet { background: transparent; color: inherit; border: 1px solid color-mix(in srgb, var(--hero-ink) 45%, transparent); }
+  .btn:active:not(:disabled) { transform: scale(0.97); }
+  .nudge { transition: transform 180ms var(--ease); }
+  .field { transition: border-color 180ms, box-shadow 180ms; }
+  .field:focus-visible { outline-offset: 0; }
+  .row { transition: background-color 160ms, box-shadow 160ms; }
+  .icon-btn { transition: background-color 160ms, transform 160ms var(--ease); }
+  .icon-btn:active { transform: scale(0.92); }
+  .strike { background: linear-gradient(currentColor, currentColor) 0 55% / 0 2px no-repeat; transition: background-size 350ms var(--ease), color 350ms; }
+  .strike.is-done { background-size: 100% 2px; }
+  .field[aria-invalid="true"] { border-color: var(--danger); border-width: 2px; }
+  .column { background: color-mix(in srgb, var(--brand-soft) 45%, transparent); outline: 2px dashed transparent; outline-offset: -2px; transition: background-color 180ms, outline-color 180ms; }
+  .column[data-over="true"] { background: var(--brand-soft); outline-color: var(--brand); }
+  .task-card { cursor: grab; transition: transform 180ms var(--ease), border-color 180ms, box-shadow 180ms; }
+  .task-card:active { cursor: grabbing; }
+  .task-card[aria-busy="true"] { opacity: 0.6; }
+  .day { transition: transform 180ms var(--ease), border-color 180ms, background-color 180ms; }
+  .step-number { transition: transform 220ms var(--ease); }
+  .bar { flex: 1; max-width: 0.5rem; border-radius: 1rem; background: var(--brand); transform: scaleY(0.25); transition: transform 300ms var(--ease); }
+  .voice[data-playing="true"] .bar { animation: speak 640ms ease-in-out infinite alternate; }
+  .skeleton { border-radius: 0.75rem; background: var(--line); animation: pulse 1.2s ease-in-out infinite alternate; }
+
+  /* Hover effects only where there is a real pointer, so taps never leave them stuck. */
+  @media (hover: hover) {
+    .btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 18px -10px rgb(0 0 0 / 0.6); }
+    .btn:hover .nudge { transform: translateX(4px); }
+    .btn-quiet:hover:not(:disabled) { border-color: var(--brand); background: var(--brand-soft); }
+    .btn-hero-quiet:hover { background: color-mix(in srgb, var(--hero-ink) 14%, transparent); }
+    .field:hover:not(:disabled) { border-color: var(--brand); }
+    .palette:hover { background: color-mix(in srgb, currentColor 14%, transparent); rotate: -12deg; }
+    .swatch:hover { background: var(--brand-soft); }
+    .task-card:hover { transform: translateY(-3px); border-color: var(--brand); box-shadow: 0 12px 24px -16px rgb(0 0 0 / 0.5); }
+    .day:hover { transform: translateY(-3px); border-color: var(--brand); }
+    .row:hover { background: var(--brand-soft); }
+    .icon-btn:hover { background: var(--brand-soft); transform: translateY(-1px); }
+    .step:hover .step-number { transform: translateX(0.5rem); }
+    .voice:hover .bar { transform: scaleY(0.6); }
+  }
+
+  /* Bold colour areas: dots light up around the pointer. */
+  .hero { position: relative; overflow: hidden; background: var(--hero); color: var(--hero-ink); }
+  .hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.55; background: radial-gradient(circle, var(--pop) 1.5px, transparent 2px) 0 0 / 28px 28px; -webkit-mask: radial-gradient(22rem circle at var(--x, 85%) var(--y, 30%), #000, transparent); mask: radial-gradient(22rem circle at var(--x, 85%) var(--y, 30%), #000, transparent); }
+  .hero[data-drawing="true"] { cursor: crosshair; user-select: none; -webkit-user-select: none; }
+  .hero, .drag-card { touch-action: pan-y; }
+  .hero :focus-visible { outline-color: var(--pop); }
+  .drag-card { cursor: grab; user-select: none; -webkit-user-select: none; transition: translate 650ms cubic-bezier(0.3, 1.6, 0.5, 1), rotate 650ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+  .drag-card[data-dragging="true"] { cursor: grabbing; transition: none; }
+  .drag-card[data-dragging="true"] * { cursor: grabbing; }
+  .palette { transition: background-color 160ms, rotate 250ms var(--ease); }
+  .palette::-webkit-details-marker { display: none; }
+  .swatch { color: var(--ink); transition: background-color 160ms; }
+  .tilt { perspective: 900px; }
+  .tilt > div { transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)); transition: transform 250ms ease-out; }
+  .word { display: inline-block; overflow: hidden; vertical-align: top; padding-block: 0.14em; margin-block: -0.14em; }
+  .word > span { display: inline-block; animation: word 700ms var(--ease) backwards; }
+  .rise { animation: rise 600ms var(--ease) backwards; }
+  .page-in > * { animation: rise 350ms var(--ease) backwards; }
+  dialog[open] { animation: pop 220ms var(--ease) backwards; }
+  dialog[open]::backdrop { animation: fade 220ms backwards; }
+  @supports (animation-timeline: view()) {
+    .reveal { animation: rise linear backwards; animation-timeline: view(); animation-range: entry 5% entry 75%; }
+  }
+  .panel { color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 0.75rem; }
+}
+
+@keyframes word { from { transform: translateY(105%); } }
+@keyframes rise { from { opacity: 0; transform: translateY(1.25rem); } }
+@keyframes pop { from { opacity: 0; transform: translateY(0.75rem) scale(0.97); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes speak { from { transform: scaleY(0.2); } to { transform: scaleY(1); } }
+@keyframes pulse { from { opacity: 0.45; } to { opacity: 0.9; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  .tilt > div { transform: none !important; }
+  *, *::before, *::after, ::backdrop { animation: none !important; transition: none !important; }
+}
