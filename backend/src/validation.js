@@ -8,6 +8,12 @@ const fields = {
   priority: oneOf(["Low", "Medium", "High"], "Priority"),
   dueDate: z.iso.date({ error: "Due date must be a real date like 2026-12-31" }),
   status: oneOf(["Pending", "Done"], "Status").optional(),
+  // Extra fields, never required
+  steps: z.array(z.object({
+    text: z.string({ error: "Each step needs text" }).trim().min(1, "Each step needs text").max(200, "A step can be at most 200 characters"),
+    done: z.boolean({ error: "Step done must be true or false" }),
+  }), { error: "Steps must be a list" }).max(20, "A task can have at most 20 steps").optional(),
+  focusMinutes: z.int({ error: "Focus minutes must be a whole number" }).min(0, "Focus minutes cannot be negative").max(100000, "Focus minutes is too large").optional(),
 };
 
 // POST and PUT need the whole task. PATCH may change only some fields.

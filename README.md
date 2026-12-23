@@ -6,13 +6,13 @@ Students add, edit, finish and delete tasks, see how many are pending, search an
 
 - `frontend/`: Next.js. Talks only to the API.
 - `backend/`: Node.js + Express REST API. The only part that connects to the database.
-- Database: Supabase (PostgreSQL), table in `backend/db/schema.sql`.
+- Database: Supabase (PostgreSQL), table in `backend/db/`.
 
 ## Run it
 
 You need Node.js 22 or newer and a Supabase project.
 
-1. In the Supabase SQL editor, run `backend/db/schema.sql`.
+1. In the Supabase SQL editor, run the files in `backend/db/` in order.
 2. Start the API:
    ```
    cd backend

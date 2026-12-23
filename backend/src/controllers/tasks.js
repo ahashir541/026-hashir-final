@@ -4,7 +4,7 @@ import { check, fullTask, partialTask } from "../validation.js";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const NOT_FOUND = { message: "Task not found" };
 
-// The database uses due_date; the API uses dueDate.
+// The database uses due_date and focus_minutes; the API uses dueDate and focusMinutes.
 const toTask = (row) => ({
   id: row.id,
   title: row.title,
@@ -12,10 +12,17 @@ const toTask = (row) => ({
   priority: row.priority,
   dueDate: row.due_date,
   status: row.status,
+  steps: row.steps,
+  focusMinutes: row.focus_minutes,
+  completedAt: row.completed_at,
   createdAt: row.created_at,
   updatedAt: row.updated_at,
 });
-const toRow = ({ dueDate, ...task }) => (dueDate === undefined ? task : { ...task, due_date: dueDate });
+function toRow({ dueDate, focusMinutes, ...row }) {
+  if (dueDate !== undefined) row.due_date = dueDate;
+  if (focusMinutes !== undefined) row.focus_minutes = focusMinutes;
+  return row;
+}
 
 // Signed-in students reach only their own tasks. Guests share the list that has no owner.
 const mine = (query, userId) => (userId ? query.eq("user_id", userId) : query.is("user_id", null));

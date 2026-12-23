@@ -74,6 +74,22 @@ test("PATCH and PUT update: 200, 400, 404", async () => {
   assert.equal((await call("PUT", `/api/tasks/${id}`, { title: "API test only title" })).status, 400);
   assert.equal((await call("PATCH", `/api/tasks/${missing}`, { status: "Done" })).status, 404);
 });
+test("Extra fields: steps, focus minutes and finishing time", async () => {
+  const steps = [{ text: "Read the brief", done: true }, { text: "Write a draft", done: false }];
+  const r = await call("PATCH", `/api/tasks/${id}`, { steps, focusMinutes: 25, status: "Done" });
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.body.steps, steps);
+  assert.equal(r.body.focusMinutes, 25);
+  assert.ok(r.body.completedAt);
+  const kept = await call("PUT", `/api/tasks/${id}`, { ...good, title: "API test changed" });
+  assert.equal(kept.body.completedAt, r.body.completedAt, "an edit keeps the finishing time");
+  assert.deepEqual(kept.body.steps, steps);
+  assert.equal((await call("PATCH", `/api/tasks/${id}`, { status: "Pending" })).body.completedAt, null);
+  assert.equal((await call("PATCH", `/api/tasks/${id}`, { steps: [{ text: " ", done: false }] })).status, 400);
+  assert.equal((await call("PATCH", `/api/tasks/${id}`, { focusMinutes: 1.5 })).status, 400);
+  assert.equal((await call("POST", "/api/assistant/plan", { minutes: 5 })).status, 400);
+  assert.equal((await call("POST", "/api/assistant/steps", {})).status, 400);
+});
 test("Data is still there after the server restarts", async () => {
   const old = servers.shift();
   await new Promise((done) => { old.once("exit", done); old.kill(); });
