@@ -1,0 +1,58 @@
+# Software Requirements Specification: Student Task Tracker
+
+Prepared by Syed Hashir Ali, roll number 026. Course: Web Technologies Lab, Final Term Fall 2026. Date: 23 December 2026.
+
+## 1. Introduction
+**Problem.** Build a full-stack web app with a frontend, a separate REST API and a cloud database that can create, read, update and delete records (exam option A, Student Task Tracker).
+**Scope.** Tasks with a title, description, priority, due date and status; one-click Done/Pending; pending count; search and status filter; accounts; an assistant by text and voice. Not included: file uploads, shared groups, email reminders.
+
+## 2. Overall description
+**Users.** A guest uses one shared list without signing in. A signed-in student has a private list.
+**Technology.** Next.js frontend, Node.js + Express backend, Supabase (PostgreSQL) database, Vercel hosting. The frontend talks only to the Express API. Only the API connects to the database.
+
+## 3. Functional requirements
+| ID | Requirement | Accepted when |
+|---|---|---|
+| FR-1 | List all tasks from the API | Every task in the database is shown |
+| FR-2 | Add a task | A valid task is saved and appears; invalid fields show a message before sending |
+| FR-3 | Edit a task | The form opens filled in and saves the changes |
+| FR-4 | Delete a task | It is removed only after a confirmation |
+| FR-5 | Mark Done/Pending with one click | The status changes in the database |
+| FR-6 | Show the number of pending tasks | The number changes with every update |
+| FR-7 | Search by text and filter by status | Only matching tasks are shown |
+| FR-8 | Loading and error states | "Loading…" shows while waiting; a failed call shows a message and Try again |
+| FR-9 | Account through the API | A signed-in student sees only their own tasks |
+| FR-10 | Drag a task between Pending and Done | Same result as the button |
+| FR-11 | Write or say a task in one sentence | The form is filled in for the student to check before saving |
+| FR-12 | Ask the assistant about tasks by text or voice | The answer uses the student's own tasks |
+
+## 4. Non-functional requirements
+Security: keys only in `.env`; validation on the server; the database refuses direct browser access. Usability: works from 320px wide, by keyboard, in light and dark mode. Contrast at least 4.5:1 for body text. Reliability: tasks still work when the AI service does not.
+
+## 5. Database: `tasks`
+| Column | Type | Rule |
+|---|---|---|
+| id | uuid | Primary key |
+| user_id | uuid | Owner; empty for the shared guest list |
+| title | text | Required, 1 to 120 characters |
+| description | text | Up to 1000 characters |
+| priority | text | Low, Medium or High |
+| due_date | date | Required |
+| status | text | Pending or Done |
+| created_at, updated_at | timestamptz | Set automatically |
+
+## 6. API
+| Method | Path | Success | Errors |
+|---|---|---|---|
+| GET | /api/tasks | 200 | 401, 500 |
+| GET | /api/tasks/:id | 200 | 401, 404, 500 |
+| POST | /api/tasks | 201 | 400, 401, 500 |
+| PUT, PATCH | /api/tasks/:id | 200 | 400, 401, 404, 500 |
+| DELETE | /api/tasks/:id | 200 | 401, 404, 500 |
+| POST | /api/auth/signup, /login, /refresh | 201, 200 | 400, 401, 409, 500 |
+| POST | /api/assistant, /api/assistant/draft | 200 | 400, 429, 502, 503 |
+
+401 happens only when an expired or wrong login token is sent. No token means the guest list.
+
+## 7. Test plan
+Every endpoint with one success and one error case; bad JSON; unknown id; one student reading another's task; database unreachable (500); every feature in a real browser on desktop and phone width.
