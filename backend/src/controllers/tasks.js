@@ -14,18 +14,30 @@ const toTask = (row) => ({
   status: row.status,
   steps: row.steps,
   focusMinutes: row.focus_minutes,
+  kind: row.kind,
+  courseId: row.course_id,
+  readiness: row.readiness,
+  readinessAt: row.readiness_at,
+  source: row.source,
+  link: row.link,
   completedAt: row.completed_at,
   createdAt: row.created_at,
   updatedAt: row.updated_at,
 });
-function toRow({ dueDate, focusMinutes, ...row }) {
+function toRow({ dueDate, focusMinutes, courseId, ...row }) {
   if (dueDate !== undefined) row.due_date = dueDate;
   if (focusMinutes !== undefined) row.focus_minutes = focusMinutes;
+  if (courseId !== undefined) row.course_id = courseId;
+  if (row.readiness !== undefined) row.readiness_at = new Date().toISOString();
   return row;
 }
 
 // Signed-in students reach only their own tasks. Guests share the list that has no owner.
-const mine = (query, userId) => (userId ? query.eq("user_id", userId) : query.is("user_id", null));
+const mine = (query, userId) => (userId ? query.eq("user_id", userId) : query.is("user_id", null)).eq("dismissed", false);
+
+// The database refuses a course that is missing or belongs to someone else.
+const wrongCourse = (error) => error?.code === "23503" || (error?.code === "23514" && error.message.includes("tasks_course_needs_owner"));
+const COURSE_ERROR = { message: "Course not found", errors: { courseId: "Course not found" } };
 
 export async function findTasks(userId) {
   const { data, error } = await mine(db.from("tasks").select("*"), userId).order("due_date").order("created_at");
@@ -61,6 +73,7 @@ export async function createTask(req, res, next) {
     const task = check(fullTask, req, res);
     if (!task) return;
     const { data, error } = await db.from("tasks").insert({ ...toRow(task), user_id: req.userId }).select().single();
+    if (wrongCourse(error)) return res.status(400).json(COURSE_ERROR);
     if (error) throw error;
     res.status(201).json(toTask(data));
   } catch (err) {
@@ -76,6 +89,7 @@ export async function updateTask(req, res, next) {
     if (!changes) return;
     const row = { ...toRow(changes), updated_at: new Date().toISOString() };
     const { data, error } = await mine(db.from("tasks").update(row).eq("id", req.params.id), req.userId).select().maybeSingle();
+    if (wrongCourse(error)) return res.status(400).json(COURSE_ERROR);
     if (error) throw error;
     if (!data) return res.status(404).json(NOT_FOUND);
     res.json(toTask(data));
@@ -88,6 +102,10 @@ export async function updateTask(req, res, next) {
 export async function deleteTask(req, res, next) {
   try {
     if (!UUID.test(req.params.id)) return res.status(404).json(NOT_FOUND);
+    // Imported work is hidden instead, or the next sync would bring it back.
+    const hidden = await mine(db.from("tasks").update({ dismissed: true }).eq("id", req.params.id).not("external_id", "is", null), req.userId).select("id").maybeSingle();
+    if (hidden.error) throw hidden.error;
+    if (hidden.data) return res.json({ message: "Task deleted" });
     const { data, error } = await mine(db.from("tasks").delete().eq("id", req.params.id), req.userId).select().maybeSingle();
     if (error) throw error;
     if (!data) return res.status(404).json(NOT_FOUND);

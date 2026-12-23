@@ -9,6 +9,11 @@ export const config = {
   supabaseUrl: env.SUPABASE_URL,
   supabaseSecretKey: env.SUPABASE_SECRET_KEY,
   supabasePublishableKey: env.SUPABASE_PUBLISHABLE_KEY,
+  // Google Classroom is optional. Without these two values the other features still work.
+  googleClientId: env.GOOGLE_CLIENT_ID || "",
+  googleClientSecret: env.GOOGLE_CLIENT_SECRET || "",
+  googleTokenUrl: env.GOOGLE_TOKEN_URL || "https://oauth2.googleapis.com/token",
+  classroomUrl: env.CLASSROOM_URL || "https://classroom.googleapis.com",
   aiKey: env.AI_API_KEY,
   aiUrl: env.AI_BASE_URL || "https://api.groq.com/openai/v1",
   aiModels: (env.AI_MODEL || "openai/gpt-oss-20b,openai/gpt-oss-120b").split(",").map((model) => model.trim()),

@@ -9,6 +9,9 @@ const fields = {
   dueDate: z.iso.date({ error: "Due date must be a real date like 2026-12-31" }),
   status: oneOf(["Pending", "Done"], "Status").optional(),
   // Extra fields, never required
+  kind: oneOf(["Assignment", "Quiz", "Paper", "Project", "Other"], "Kind").optional(),
+  courseId: z.uuid({ error: "Course not found" }).nullable().optional(),
+  readiness: z.int({ error: "Readiness must be a whole number" }).min(0, "Readiness starts at 0").max(100, "Readiness ends at 100").optional(),
   steps: z.array(z.object({
     text: z.string({ error: "Each step needs text" }).trim().min(1, "Each step needs text").max(200, "A step can be at most 200 characters"),
     done: z.boolean({ error: "Step done must be true or false" }),
@@ -28,6 +31,17 @@ export const signupBody = z.object({
   password: z.string({ error: "Password is required" }).min(8, "Password needs at least 8 characters").max(72, "Password can be at most 72 characters"),
 });
 export const refreshBody = z.object({ refreshToken: z.string({ error: "Refresh token is required" }).min(1, "Refresh token is required") });
+
+const short = (name, max) => z.string({ error: `${name} must be text` }).trim().max(max, `${name} can be at most ${max} characters`).default("");
+export const courseBody = z.object({
+  name: z.string({ error: "Course name is required" }).trim().min(1, "Course name is required").max(120, "Course name can be at most 120 characters"),
+  code: short("Code", 30),
+  teacher: short("Teacher", 80),
+  color: oneOf(["sky", "coral", "lime", "violet", "amber", "pink"], "Colour").default("sky"),
+});
+export const profileBody = z.object({ university: short("University", 120), program: short("Program", 120), semester: short("Semester", 40) });
+export const calendarBody = z.object({ url: z.string({ error: "Paste the calendar link" }).trim().min(1, "Paste the calendar link").max(2000, "The link is too long") });
+export const classroomBody = z.object({ code: z.string({ error: "Google did not send a code" }).min(1, "Google did not send a code").max(2000) });
 
 /** Checks a request body. On failure it answers 400 and returns null. */
 export function check(schema, req, res) {
