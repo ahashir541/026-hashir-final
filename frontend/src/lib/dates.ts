@@ -1,8 +1,11 @@
 /** A date as YYYY-MM-DD in the visitor's own time zone. */
+export const isoOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+/** Today, or a number of days from today. */
 export function isoDay(offset = 0) {
   const d = new Date();
   d.setDate(d.getDate() + offset);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  return isoOf(d);
 }
 
 export function dueText(dueDate: string) {

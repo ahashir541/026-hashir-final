@@ -3,10 +3,10 @@ import type { Status, Task } from "@/lib/api";
 import { statuses } from "@/lib/config";
 import { TaskCard } from "./task-card";
 
-type Props = { tasks: Task[]; status: string; busyId: string; onMove: (task: Task, status: Status) => void; onEdit: (task: Task) => void; onDelete: (task: Task) => void };
+type Props = { tasks: Task[]; status: string; busyId: string; onMove: (task: Task, status: Status) => void; onEdit: (task: Task) => void; onDelete: (task: Task) => void; onSteps: (task: Task) => void };
 
 /** Pending and Done side by side. A card can be dragged across or moved with its button. */
-export function TaskList({ tasks, status, busyId, onMove, onEdit, onDelete }: Props) {
+export function TaskList({ tasks, status, busyId, onMove, onEdit, onDelete, onSteps }: Props) {
   const [over, setOver] = useState("");
   const columns = statuses.filter((s) => !status || s === status);
   return (
@@ -32,7 +32,7 @@ export function TaskList({ tasks, status, busyId, onMove, onEdit, onDelete }: Pr
             <h2 className="flex justify-between px-1 pb-3 text-2xl font-extrabold">{column} <span className="tabular-nums text-muted">{items.length}</span></h2>
             {items.length ? (
               <ul className={`grid gap-3 ${columns.length > 1 ? "" : "md:grid-cols-2"}`}>
-                {items.map((t) => <TaskCard key={t.id} task={t} busy={busyId === t.id} onToggle={() => onMove(t, column === "Done" ? "Pending" : "Done")} onEdit={() => onEdit(t)} onDelete={() => onDelete(t)} />)}
+                {items.map((t) => <TaskCard key={t.id} task={t} busy={busyId === t.id} onToggle={() => onMove(t, column === "Done" ? "Pending" : "Done")} onEdit={() => onEdit(t)} onDelete={() => onDelete(t)} onSteps={() => onSteps(t)} />)}
               </ul>
             ) : (
               <p className="px-1 py-6 text-muted">{column === "Done" ? "Finished tasks land here. Drag one across or press Mark done." : "Nothing pending here."}</p>

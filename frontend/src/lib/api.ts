@@ -6,7 +6,10 @@ export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:500
 
 export type Status = (typeof statuses)[number];
 export type TaskInput = { title: string; description: string; priority: (typeof priorities)[number]; dueDate: string; status?: Status };
-export type Task = Required<TaskInput> & { id: string; createdAt: string; updatedAt: string };
+export type Step = { text: string; done: boolean };
+export type Task = Required<TaskInput> & { id: string; steps: Step[]; focusMinutes: number; completedAt: string | null; createdAt: string; updatedAt: string };
+export type TaskChanges = Partial<Pick<Task, "status" | "dueDate" | "steps" | "focusMinutes">>;
+export type PlanItem = { id: string; minutes: number; reason: string };
 export type Session = { user: { name: string; email: string }; accessToken: string; refreshToken: string };
 
 export class ApiError extends Error {
@@ -77,9 +80,11 @@ export const api = {
   list: () => json<Task[]>("GET", "/api/tasks"),
   create: (task: TaskInput) => json<Task>("POST", "/api/tasks", task),
   update: (id: string, task: TaskInput) => json<Task>("PUT", `/api/tasks/${id}`, task),
-  setStatus: (id: string, status: Status) => json<Task>("PATCH", `/api/tasks/${id}`, { status }),
+  patch: (id: string, changes: TaskChanges) => json<Task>("PATCH", `/api/tasks/${id}`, changes),
   remove: (id: string) => json<{ message: string }>("DELETE", `/api/tasks/${id}`),
   draft: (text: string) => json<TaskInput>("POST", "/api/assistant/draft", { text }),
+  steps: (title: string, description: string) => json<{ steps: string[] }>("POST", "/api/assistant/steps", { title, description }),
+  plan: (minutes: number) => json<{ plan: PlanItem[] }>("POST", "/api/assistant/plan", { minutes }),
   login: (body: unknown) => json<Session>("POST", "/api/auth/login", body),
   signup: (body: unknown) => json<Session>("POST", "/api/auth/signup", body),
 };
