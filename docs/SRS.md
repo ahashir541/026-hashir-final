@@ -25,6 +25,14 @@ Prepared by Syed Hashir Ali, roll number 026. Course: Web Technologies Lab, Fina
 | FR-10 | Drag a task between Pending and Done | Same result as the button |
 | FR-11 | Write or say a task in one sentence | The form is filled in for the student to check before saving |
 | FR-12 | Ask the assistant about tasks by text or voice | The answer uses the student's own tasks |
+| FR-13 | Show the workload of the next ten days as a landscape | The heaviest day is named; dragging a task to another day saves the new date |
+| FR-14 | Undo a status or day change | The old value is saved again |
+| FR-15 | Split a task into steps, with AI suggestions | Steps are saved only after the student presses Save |
+| FR-16 | Focus timer | Worked minutes are added to the task, also when the page is left early |
+| FR-17 | Study plan for the time available | The total never passes the chosen time; the soonest task comes first |
+| FR-18 | Progress view | Streak, activity map, on-time rate and focus time come from saved tasks |
+| FR-19 | Keyboard commands | Ctrl+K, N and / work without a mouse |
+| FR-20 | Export the shown tasks as CSV | The file opens in a spreadsheet |
 
 ## 4. Non-functional requirements
 Security: keys only in `.env`; validation on the server; the database refuses direct browser access. Usability: works from 320px wide, by keyboard, in light and dark mode. Contrast at least 4.5:1 for body text. Reliability: tasks still work when the AI service does not.
@@ -39,6 +47,9 @@ Security: keys only in `.env`; validation on the server; the database refuses di
 | priority | text | Low, Medium or High |
 | due_date | date | Required |
 | status | text | Pending or Done |
+| steps | jsonb | List of steps, each with text and done |
+| focus_minutes | integer | 0 or more |
+| completed_at | timestamptz | Set by the database when the status becomes Done |
 | created_at, updated_at | timestamptz | Set automatically |
 
 ## 6. API
@@ -50,7 +61,7 @@ Security: keys only in `.env`; validation on the server; the database refuses di
 | PUT, PATCH | /api/tasks/:id | 200 | 400, 401, 404, 500 |
 | DELETE | /api/tasks/:id | 200 | 401, 404, 500 |
 | POST | /api/auth/signup, /login, /refresh | 201, 200 | 400, 401, 409, 500 |
-| POST | /api/assistant, /api/assistant/draft | 200 | 400, 429, 502, 503 |
+| POST | /api/assistant, and /draft, /steps, /plan under it | 200 | 400, 429, 502, 503 |
 
 401 happens only when an expired or wrong login token is sent. No token means the guest list.
 
