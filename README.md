@@ -2,37 +2,56 @@
 
 Final term project, Web Technologies Lab. Syed Hashir Ali, roll number 026. Option A.
 
-Students add, edit, finish and delete tasks, see how many are pending, search and filter, and ask an assistant by text or voice.
+A task tracker for students of any university. The link opens straight on the task list: add, edit, finish and delete tasks, see how many are pending, search and filter.
 
 **Live app:** https://task-tracker-026.vercel.app
 **Live API:** https://task-tracker-api-026.vercel.app/api/tasks
 
 ## Features
 
-1. List, add, edit and delete tasks, with checks before saving and a confirmation before deleting
+**Tasks (exam option A)**
+1. List, add, edit and delete tasks: title, description, priority, due date, status
 2. One-click Done/Pending
 3. Pending count
-4. Search and status filter
-5. Drag cards between Pending and Done
-6. Workload Horizon: the next ten days drawn as hills, higher for a heavier day
-7. Drag a task to a new day in the Horizon
-8. Undo for status and day changes
-9. Seven-day strip that filters by day
-10. Steps inside a task, with AI suggestions
-11. Focus timer that saves the minutes on the task
-12. Study plan for the time you have
-13. Daily streak
-14. Twelve-week activity map, on-time rate and focus time per task
-15. One sentence, typed or spoken, fills the form
-16. Assistant that answers from your own tasks, by text or voice
-17. Commands on Ctrl+K, N to add, / to search
-18. CSV export
-19. Private accounts, or a shared guest list
-20. Four colour schemes in light and dark
+4. Search and filter by status, course or day
+
+**Courses and papers**
+
+5. University details and courses, each with its class times
+6. Everything by course: assignments, quizzes, papers and projects
+7. Weekly timetable
+8. Marks, weights, and the marks still needed to reach a target; attendance
+9. Upcoming papers with a countdown, topics, and one question a day about how ready you are
+10. Deadlines from a university calendar link (Canvas, Moodle, Google Calendar), and from Google Classroom when a Google key is set on the server
+
+**Routine**
+
+11. Day and night timings for a vacation, exam weeks or a semester
+12. Daily, weekly, monthly and whole-plan targets, with advice and a contact for each
+13. Daily progress, a map of every day, and achievements
+
+**Planning and focus**
+
+14. Workload Horizon: the next ten days as hills; drag a task to another day
+15. Priority matrix: do now, schedule, finish quickly, later
+16. Tasks that repeat daily, weekly or monthly
+17. Steps inside a task, and "How do I do this?" advice
+18. Focus timer and a study plan for the time you have
+19. Streak, twelve-week activity map, on-time rate and focus time
+
+**Everywhere**
+
+20. One sentence, typed or spoken, fills the form
+21. Assistant that answers from your own tasks, by text or voice
+22. Reminders, and a calendar file with alarms
+23. Installable on Android, iPhone and computer
+24. Make it yours: colours, text size, spacing, first view and what the page shows
+25. Undo, drag and drop, Ctrl+K commands, CSV export
+26. Private accounts, or a shared guest list
 
 - `frontend/`: Next.js. Talks only to the API.
 - `backend/`: Node.js + Express REST API. The only part that connects to the database.
-- Database: Supabase (PostgreSQL), table in `backend/db/`.
+- Database: Supabase (PostgreSQL), tables in `backend/db/`.
 
 ## Run it
 
@@ -69,8 +88,18 @@ Test every endpoint with `npm test` in `backend`.
 
 Example body: `{ "title": "Revise SQL joins", "description": "", "priority": "High", "dueDate": "2026-12-28", "status": "Pending" }`
 
-Optional fields: `steps` (list of `{ "text", "done" }`) and `focusMinutes`. The database fills `completedAt`.
+Optional task fields: `steps` (list of `{ "text", "done" }`), `focusMinutes`, `kind`, `courseId`, `repeats`, `score`, `weight`, `readiness`. The database fills `completedAt`.
 
-The assistant uses `POST /api/assistant`, `/draft`, `/steps` and `/plan`.
+These need a login token, and answer 401 without one:
+
+| Path | Methods | Holds |
+|---|---|---|
+| `/api/courses`, `/api/courses/:id` | GET, POST, PUT, PATCH, DELETE | Courses, class times, target, attendance |
+| `/api/plans`, `/api/plans/:id` | GET, POST, PUT, DELETE | Routines |
+| `/api/plans/:id/progress` | PUT | What was done on one day |
+| `/api/profile` | GET, PUT | University details |
+| `/api/sync`, `/api/sync/calendar`, `/api/sync/classroom` | POST, PUT, DELETE | Outside deadlines |
+
+The assistant uses `POST /api/assistant`, `/draft`, `/steps`, `/guide`, `/plan` and `/routine`.
 
 Without a login token the API uses a shared guest list. `POST /api/auth/signup` and `/api/auth/login` return a token for a private list; a wrong or expired token gives 401.

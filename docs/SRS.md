@@ -4,10 +4,10 @@ Prepared by Syed Hashir Ali, roll number 026. Course: Web Technologies Lab, Fina
 
 ## 1. Introduction
 **Problem.** Build a full-stack web app with a frontend, a separate REST API and a cloud database that can create, read, update and delete records (exam option A, Student Task Tracker).
-**Scope.** Tasks with a title, description, priority, due date and status; one-click Done/Pending; pending count; search and status filter; accounts; an assistant by text and voice. Not included: file uploads, shared groups, email reminders.
+**Scope.** Tasks with a title, description, priority, due date and status; one-click Done/Pending; pending count; search and status filter; accounts; an assistant by text and voice; courses, papers, marks, attendance and routines; deadlines from a university calendar. Not included: file uploads, shared groups, email reminders.
 
 ## 2. Overall description
-**Users.** A guest uses one shared list without signing in. A signed-in student has a private list.
+**Users.** A guest uses one shared list without signing in. A signed-in student has a private list, courses and routines.
 **Technology.** Next.js frontend, Node.js + Express backend, Supabase (PostgreSQL) database, Vercel hosting. The frontend talks only to the Express API. Only the API connects to the database.
 
 ## 3. Functional requirements
@@ -33,9 +33,19 @@ Prepared by Syed Hashir Ali, roll number 026. Course: Web Technologies Lab, Fina
 | FR-18 | Progress view | Streak, activity map, on-time rate and focus time come from saved tasks |
 | FR-19 | Keyboard commands | Ctrl+K, N and / work without a mouse |
 | FR-20 | Export the shown tasks as CSV | The file opens in a spreadsheet |
+| FR-21 | University details and courses with class times | They are saved for the student and shown as a timetable |
+| FR-22 | Show assignments, quizzes, papers and projects by course | Every dated task of a course is in its row |
+| FR-23 | Papers with countdown, topics and a daily question | The answer is saved and asked once a day |
+| FR-24 | Import deadlines from a calendar link or Google Classroom | Checking again adds no doubles. Classroom needs a Google key on the server |
+| FR-25 | Marks, target and attendance | The average and the marks still needed are worked out from saved marks |
+| FR-26 | Repeating tasks | Finishing one creates the next with the right date |
+| FR-27 | Priority matrix | Each pending task is in exactly one of four boxes |
+| FR-28 | Routine with timings and targets | Progress is saved per day; days outside the plan are refused |
+| FR-29 | Reminders and a calendar file | Overdue tasks and tasks due soon are listed; the file has an alarm for each |
+| FR-30 | Personal look, and installing the app | Choices stay after a reload; the browser offers to install |
 
 ## 4. Non-functional requirements
-Security: keys only in `.env`; validation on the server; the database refuses direct browser access. Usability: works from 320px wide, by keyboard, in light and dark mode. Contrast at least 4.5:1 for body text. Reliability: tasks still work when the AI service does not.
+Security: keys only in `.env`; validation on the server; the database refuses direct browser access. Usability: works from 320px wide, and by keyboard. Contrast at least 4.5:1 for body text. Reliability: tasks still work when the AI service does not.
 
 ## 5. Database: `tasks`
 | Column | Type | Rule |
@@ -50,7 +60,15 @@ Security: keys only in `.env`; validation on the server; the database refuses di
 | steps | jsonb | List of steps, each with text and done |
 | focus_minutes | integer | 0 or more |
 | completed_at | timestamptz | Set by the database when the status becomes Done |
+| kind | text | Assignment, Quiz, Paper or Project |
+| course_id | uuid | Course of the same student, or empty |
+| repeats | text | Never, Daily, Weekly or Monthly |
+| score, weight | numeric | 0 to 100, or empty |
+| readiness | integer | 0 to 100, for papers |
+| source, external_id, link | text | Set for imported deadlines |
 | created_at, updated_at | timestamptz | Set automatically |
+
+Other tables: `student_profiles` (university details), `courses` (name, class times, target, attendance), `plans` (dates, timings, targets), `plan_progress` (one row per item and day).
 
 ## 6. API
 | Method | Path | Success | Errors |
@@ -61,9 +79,13 @@ Security: keys only in `.env`; validation on the server; the database refuses di
 | PUT, PATCH | /api/tasks/:id | 200 | 400, 401, 404, 500 |
 | DELETE | /api/tasks/:id | 200 | 401, 404, 500 |
 | POST | /api/auth/signup, /login, /refresh | 201, 200 | 400, 401, 409, 500 |
-| POST | /api/assistant, and /draft, /steps, /plan under it | 200 | 400, 429, 502, 503 |
+| POST | /api/assistant, and /draft, /steps, /guide, /plan, /routine under it | 200 | 400, 429, 502, 503 |
+| GET, POST, PUT, PATCH, DELETE | /api/courses | 200, 201 | 400, 401, 404 |
+| GET, POST, PUT, DELETE | /api/plans, and PUT /api/plans/:id/progress | 200, 201 | 400, 401, 404 |
+| GET, PUT | /api/profile | 200 | 400, 401 |
+| POST, PUT, DELETE | /api/sync, /calendar, /classroom | 200 | 400, 401, 429, 502, 503 |
 
-401 happens only when an expired or wrong login token is sent. No token means the guest list.
+401 on `/api/tasks` happens only when an expired or wrong login token is sent. No token means the guest list.
 
 ## 7. Test plan
 Every endpoint with one success and one error case; bad JSON; unknown id; one student reading another's task; database unreachable (500); every feature in a real browser on desktop and phone width.
