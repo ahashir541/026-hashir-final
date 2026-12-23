@@ -134,7 +134,7 @@ function Focus() {
   }
 
   if (!task) return (
-    <div className="hero grid justify-items-start gap-4 rounded-2xl p-8 sm:p-12"><h1 className="text-5xl font-extrabold">Nothing left to focus on</h1><p className="text-lg">Every task is done. Enjoy it.</p><Link href="/tasks" className="btn btn-hero">Back to tasks</Link></div>
+    <div className="hero grid justify-items-start gap-4 rounded-2xl p-8 sm:p-12"><h1 className="text-5xl font-medium">Nothing left to focus on</h1><p className="text-lg">Every task is done. Enjoy it.</p><Link href="/tasks" className="btn btn-hero">Back to tasks</Link></div>
   );
   const seconds = Math.ceil(left / 1000), clock = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
   const steps = plan?.map((p) => ({ ...p, task: pending.find((t) => t.id === p.id) })).filter((p) => p.task) ?? [];
@@ -144,13 +144,13 @@ function Focus() {
       <section className="hero rounded-2xl p-6 sm:p-8" aria-label="Focus timer">
         <InkCanvas />
         <div className="relative grid justify-items-center gap-6 text-center">
-          <div><h1 className="break-words text-3xl font-extrabold sm:text-4xl">{task.title}</h1><p className="mt-1">{dueText(task.dueDate)}{task.focusMinutes > 0 && `, ${duration(task.focusMinutes)} focused so far`}</p></div>
+          <div><h1 className="break-words text-3xl font-medium sm:text-4xl">{task.title}</h1><p className="mt-1">{dueText(task.dueDate)}{task.focusMinutes > 0 && `, ${duration(task.focusMinutes)} focused so far`}</p></div>
           <div className="focus-ring relative grid w-full max-w-80 place-items-center">
             <svg viewBox="0 0 100 100" className="w-full -rotate-90" aria-hidden>
               <circle cx="50" cy="50" r="45" className="fill-none stroke-hero-ink/20" strokeWidth="6" />
               <circle cx="50" cy="50" r="45" pathLength="1" className="fill-none stroke-pop transition-[stroke-dashoffset] duration-300" strokeWidth="6" strokeLinecap="round" strokeDasharray="1" strokeDashoffset={1 - left / (length * 60_000)} opacity={left ? 1 : 0} />
             </svg>
-            <p className="absolute font-display text-6xl font-extrabold tabular-nums sm:text-7xl" role="timer" aria-label="Time left">{clock}</p>
+            <p className="absolute font-display text-6xl font-bold tabular-nums sm:text-7xl" role="timer" aria-label="Time left">{clock}</p>
           </div>
           <p className="min-h-6 font-semibold" role="status">{{ ready: "Ready when you are", running: "Focusing", paused: "Paused", finished: "Time is up. Take a short break." }[state]}</p>
           <div className="flex flex-wrap justify-center gap-2">
@@ -175,7 +175,7 @@ function Focus() {
       <div className="grid gap-6">
         {error && <p role="alert" className="text-danger">{error}</p>}
         <section className="panel p-5" aria-label="Study plan">
-          <h2 className="text-2xl font-extrabold">How long do you have?</h2>
+          <h2 className="text-2xl font-medium">How long do you have?</h2>
           <div className="mt-3 flex flex-wrap gap-2">
             {[30, 60, 90, 120].map((m) => <button key={m} className="btn btn-quiet" disabled={planning} onClick={() => makePlan(m)}>{duration(m)}</button>)}
           </div>
@@ -194,7 +194,7 @@ function Focus() {
           </div>
         </section>
         <section className="panel p-3" aria-label="Pending tasks">
-          <h2 className="px-2 pt-2 text-2xl font-extrabold">Or choose a task</h2>
+          <h2 className="px-2 pt-2 text-2xl font-medium">Or choose a task</h2>
           <ul className="mt-2">
             {pending.map((t) => <li key={t.id}><button aria-pressed={t.id === task.id} disabled={state === "running"} onClick={async () => { await bank(true); setChosen(t.id); reset(length); }} className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-2 py-2 text-left ${t.id === task.id ? "bg-brand font-bold text-brand-ink" : "row"}`}><span className="min-w-0 break-words">{t.title}</span><span className="shrink-0 text-sm">{dueText(t.dueDate).replace("Due ", "")}</span></button></li>)}
           </ul>

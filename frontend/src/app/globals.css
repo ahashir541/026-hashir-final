@@ -1,58 +1,28 @@
 @import "tailwindcss";
 
-/* Colour schemes: light-dark(light, dark). Change these to re-theme the whole app for a new problem. */
+/* Four light colour schemes. The coloured areas are pale, so the notebooks carry the strong colour. */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --surface: light-dark(#ffffff, color-mix(in srgb, var(--brand) 8%, #161616));
-  --ink: light-dark(#17201d, #eef1ef);
-  --accent: light-dark(#a84808, #f5ad75);
-  --danger: light-dark(#b3261e, #ffa79f);
+  --surface: #ffffff;
+  --ink: #15181e;
+  --accent: #b23c00;
+  --danger: #b3261e;
+  --hero-ink: #15181e;
+  --brand-ink: #ffffff;
 }
-:root, [data-theme="forest"] {
-  --canvas: light-dark(#f1f6f2, #0f1613);
-  --muted: light-dark(#4f5f57, #a6b5ad);
-  --line: light-dark(#cfdcd3, #2f3b35);
-  --brand: light-dark(#0c5a3e, #7fd9b0);
-  --brand-ink: light-dark(#ffffff, #0a2118);
-  --brand-soft: light-dark(#d3ecdf, #1f3b2f);
-  --hero: light-dark(#0c5a3e, #0d4631);
-  --hero-ink: #ffffff;
-  --pop: #ffd02e;
-}
-[data-theme="ocean"] {
-  --canvas: light-dark(#f0f5fb, #0d131b);
-  --muted: light-dark(#4d5d70, #a5b3c4);
-  --line: light-dark(#cbd9e8, #2a3646);
-  --brand: light-dark(#0b4aa2, #8fc0ff);
-  --brand-ink: light-dark(#ffffff, #071c38);
-  --brand-soft: light-dark(#d5e6fb, #1a3152);
-  --hero: light-dark(#0b4aa2, #0c3a7c);
-  --hero-ink: #ffffff;
-  --pop: #ff9f68;
-}
-[data-theme="berry"] {
-  --canvas: light-dark(#fbf2f5, #190f13);
-  --muted: light-dark(#6b5059, #c5aab3);
-  --line: light-dark(#ead0d9, #44303a);
-  --brand: light-dark(#a00f4d, #ff9fc2);
-  --brand-ink: light-dark(#ffffff, #3a0519);
-  --brand-soft: light-dark(#fbdce7, #4a1f31);
-  --hero: light-dark(#a00f4d, #7d0d3d);
-  --hero-ink: #ffffff;
-  --pop: #5ff0d0;
-}
-[data-theme="marigold"] {
-  --canvas: light-dark(#fdf7e6, #16130b);
-  --muted: light-dark(#62573c, #bdb196);
-  --line: light-dark(#e8dbb4, #3f3724);
-  --brand: light-dark(#754600, #ffcb3d);
-  --brand-ink: light-dark(#ffffff, #261b00);
-  --brand-soft: light-dark(#ffe9ad, #3f3212);
-  --hero: #ffc21f;
-  --hero-ink: #1f1800;
-  --pop: #c01f2e;
-}
+:root, [data-theme="sky"] { --canvas: #fbf8f4; --muted: #5c6068; --line: #e7e2da; --brand: #1c62b8; --brand-soft: #e2f0fc; --hero: #a9d8f5; --pop: #0d4f9e; --page: #ffe684; }
+[data-theme="meadow"] { --canvas: #f5faf6; --muted: #52635a; --line: #dae7de; --brand: #0b7044; --brand-soft: #dcf5e6; --hero: #b5e6cb; --pop: #0b5c39; --page: #ffe684; }
+[data-theme="blossom"] { --canvas: #fdf7fa; --muted: #6b5762; --line: #f0dfe7; --brand: #b81f56; --brand-soft: #ffe4ee; --hero: #ffcddd; --pop: #9c1546; --page: #cfe4ff; }
+[data-theme="sunrise"] { --canvas: #fdf9f3; --muted: #665a49; --line: #ece1d0; --brand: #964500; --brand-soft: #ffeccf; --hero: #ffd694; --pop: #7d3a00; --page: #cfe4ff; }
+
+/* Every course is a notebook: --c is the spine, --tint the cover. */
+[data-color="sky"] { --c: #2389e8; --tint: #d5eaff; }
+[data-color="coral"] { --c: #ee5537; --tint: #ffdfd7; }
+[data-color="lime"] { --c: #6da60f; --tint: #e5f5c4; }
+[data-color="violet"] { --c: #7a4ff0; --tint: #e6deff; }
+[data-color="amber"] { --c: #e79a00; --tint: #ffecbd; }
+[data-color="pink"] { --c: #dc3f8c; --tint: #ffdcec; }
 
 @theme inline {
   --color-canvas: var(--canvas);
@@ -68,6 +38,7 @@
   --color-hero: var(--hero);
   --color-hero-ink: var(--hero-ink);
   --color-pop: var(--pop);
+  --color-page: var(--page);
   --font-sans: var(--font-body);
   --font-display: var(--font-heading);
 }
@@ -75,20 +46,21 @@
 @layer base {
   html { scroll-behavior: smooth; }
   body { background: var(--canvas); color: var(--ink); }
-  h1, h2, h3 { font-family: var(--font-heading); text-wrap: balance; letter-spacing: -0.025em; }
-  ::selection { background: var(--pop); color: var(--hero); }
+  h1, h2 { font-family: var(--font-heading); text-wrap: balance; letter-spacing: -0.02em; }
+  h3 { text-wrap: balance; }
+  ::selection { background: var(--brand); color: #fff; }
   button { cursor: pointer; }
   button:disabled { cursor: not-allowed; opacity: 0.6; }
   :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 }
 
 @layer components {
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 1rem; border-radius: 0.5rem; font-weight: 700; background: var(--brand); color: var(--brand-ink); transition: transform 180ms var(--ease), box-shadow 180ms var(--ease), background-color 180ms, border-color 180ms; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 1.15rem; border-radius: 999px; font-weight: 700; background: var(--brand); color: var(--brand-ink); transition: transform 180ms var(--ease), box-shadow 180ms var(--ease), background-color 180ms, border-color 180ms; }
   .btn-danger { background: var(--danger); color: var(--surface); }
   .btn-quiet { background: transparent; color: var(--ink); border: 1px solid var(--line); }
   .field { width: 100%; min-height: 2.75rem; padding: 0.5rem 0.75rem; border: 1px solid var(--line); border-radius: 0.5rem; background: var(--surface); color: var(--ink); }
-  .btn-hero { background: var(--hero-ink); color: var(--hero); }
-  .btn-hero-quiet { background: transparent; color: inherit; border: 1px solid color-mix(in srgb, var(--hero-ink) 45%, transparent); }
+  .btn-hero { background: var(--ink); color: #fff; }
+  .btn-hero-quiet { background: rgb(255 255 255 / 0.75); color: inherit; }
   .btn:active:not(:disabled) { transform: scale(0.97); }
   .nudge { transition: transform 180ms var(--ease); }
   .field { transition: border-color 180ms, box-shadow 180ms; }
@@ -101,6 +73,9 @@
   .field[aria-invalid="true"] { border-color: var(--danger); border-width: 2px; }
   .column { background: color-mix(in srgb, var(--brand-soft) 45%, transparent); outline: 2px dashed transparent; outline-offset: -2px; transition: background-color 180ms, outline-color 180ms; }
   .column[data-over="true"] { background: var(--brand-soft); outline-color: var(--brand); }
+  /* Notes carry a coloured frame, like the course they belong to. */
+  .note { border: 3px solid var(--tint, var(--line)); border-radius: 1rem; background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgb(40 30 10 / 0.06); }
+  .note[data-color] { border-color: color-mix(in srgb, var(--c) 45%, #fff); }
   .task-card { cursor: grab; transition: transform 180ms var(--ease), border-color 180ms, box-shadow 180ms; }
   .task-card:active { cursor: grabbing; }
   .task-card[aria-busy="true"] { opacity: 0.6; }
@@ -125,11 +100,12 @@
     .btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 18px -10px rgb(0 0 0 / 0.6); }
     .btn:hover .nudge { transform: translateX(4px); }
     .btn-quiet:hover:not(:disabled) { border-color: var(--brand); background: var(--brand-soft); }
-    .btn-hero-quiet:hover { background: color-mix(in srgb, var(--hero-ink) 14%, transparent); }
+    .btn-hero-quiet:hover { background: #fff; }
+    .notebook-link:hover .notebook { transform: translateY(-6px) rotate(-1.5deg); box-shadow: 0 18px 30px -18px color-mix(in srgb, var(--c) 70%, #000); }
     .field:hover:not(:disabled) { border-color: var(--brand); }
     .palette:hover { background: color-mix(in srgb, currentColor 14%, transparent); rotate: -12deg; }
     .swatch:hover { background: var(--brand-soft); }
-    .task-card:hover { transform: translateY(-3px); border-color: var(--brand); box-shadow: 0 12px 24px -16px rgb(0 0 0 / 0.5); }
+    .task-card:hover { transform: translateY(-3px); box-shadow: 0 12px 24px -16px rgb(0 0 0 / 0.5); }
     .chip:hover { transform: translateY(-2px) rotate(-1deg); border-color: var(--brand); box-shadow: 0 8px 16px -12px rgb(0 0 0 / 0.6); }
     .view-tab:hover { color: var(--ink); }
     .link-btn:hover { text-decoration: underline; }
@@ -142,8 +118,8 @@
   }
 
   /* Bold colour areas: dots light up around the pointer. */
-  .hero { position: relative; overflow: hidden; background: var(--hero); color: var(--hero-ink); }
-  .hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.55; background: radial-gradient(circle, var(--pop) 1.5px, transparent 2px) 0 0 / 28px 28px; -webkit-mask: radial-gradient(22rem circle at var(--x, 85%) var(--y, 30%), #000, transparent); mask: radial-gradient(22rem circle at var(--x, 85%) var(--y, 30%), #000, transparent); }
+  .hero { position: relative; overflow: hidden; background: linear-gradient(180deg, var(--hero), color-mix(in srgb, var(--hero) 45%, #fff)); color: var(--hero-ink); }
+  .hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.35; background: radial-gradient(circle, var(--pop) 1.5px, transparent 2px) 0 0 / 28px 28px; -webkit-mask: radial-gradient(22rem circle at var(--x, 85%) var(--y, 30%), #000, transparent); mask: radial-gradient(22rem circle at var(--x, 85%) var(--y, 30%), #000, transparent); }
   .hero[data-drawing="true"] { cursor: crosshair; user-select: none; -webkit-user-select: none; }
   .hero, .drag-card { touch-action: pan-y; }
   .hero :focus-visible { outline-color: var(--pop); }
@@ -158,13 +134,18 @@
   .word { display: inline-block; overflow: hidden; vertical-align: top; padding-block: 0.14em; margin-block: -0.14em; }
   .word > span { display: inline-block; animation: word 700ms var(--ease) backwards; }
   .rise { animation: rise 600ms var(--ease) backwards; }
+  .page-in { grid-template-columns: minmax(0, 1fr); }
   .page-in > * { animation: rise 350ms var(--ease) backwards; }
   dialog[open] { animation: pop 220ms var(--ease) backwards; }
   dialog[open]::backdrop { animation: fade 220ms backwards; }
   @supports (animation-timeline: view()) {
     .reveal { animation: rise linear backwards; animation-timeline: view(); animation-range: entry 5% entry 75%; }
   }
-  .panel { color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 0.75rem; }
+  .notebook { position: relative; overflow: hidden; border-radius: 0.3rem 1rem 1rem 0.3rem; background: var(--tint); color: var(--ink); transition: transform 220ms var(--ease), box-shadow 220ms var(--ease); }
+  .notebook::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 1.1rem; background: var(--c); }
+  .notebook-dot { display: inline-block; width: 0.85rem; height: 1.05rem; flex: none; border-radius: 0.1rem 0.25rem 0.25rem 0.1rem; background: linear-gradient(90deg, var(--c) 35%, var(--tint) 35%); box-shadow: 0 0 0 1px var(--c); }
+  .nav-link { transition: background-color 160ms, color 160ms; }
+  .panel { color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 1rem; }
 }
 
 @keyframes word { from { transform: translateY(105%); } }
@@ -179,3 +160,10 @@
   .tilt > div { transform: none !important; }
   *, *::before, *::after, ::backdrop { animation: none !important; transition: none !important; }
 }
+
+/* Choices from "Make it yours". */
+[data-size="small"] { font-size: 93.75%; }
+[data-size="large"] { font-size: 112.5%; }
+[data-compact="yes"] .task-card { gap: 0.25rem; padding: 0.75rem; }
+[data-compact="yes"] .task-card h3 { font-size: 1rem; }
+[data-compact="yes"] .task-card p { font-size: 0.875rem; }

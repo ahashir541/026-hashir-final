@@ -12,7 +12,7 @@ export function ProgressView({ tasks }: { tasks: Task[] }) {
   return (
     <section className="progress-view grid gap-6 lg:grid-cols-[3fr_2fr]" aria-label="Progress">
       <div className="panel p-5 sm:p-6">
-        <h2 className="text-3xl font-extrabold">{p.streak ? `${p.streak}-day streak` : "Finish one task to start a streak"}</h2>
+        <h2 className="text-3xl font-medium">{p.streak ? `${p.streak}-day streak` : "Finish one task to start a streak"}</h2>
         <p className="mt-1 text-muted">Tasks finished on each day of the last {WEEKS} weeks</p>
         <div className="mt-5 flex max-w-lg gap-2">
           <div className="grid grid-rows-7 text-xs text-muted" aria-hidden>{["Mon", "", "Wed", "", "Fri", "", "Sun"].map((d, i) => <span key={i} className="flex items-center">{d}</span>)}</div>
@@ -27,7 +27,7 @@ export function ProgressView({ tasks }: { tasks: Task[] }) {
       <div className="panel grid content-start p-5 sm:p-6">
         <dl className="divide-y divide-line">
           {[["Finished this week", String(p.week)], ["Finished on time", p.onTimePercent === null ? "None yet" : `${p.onTimePercent}%`], ["Focused work", duration(p.focusMinutes)]].map(([label, value]) => (
-            <div key={label} className="flex items-baseline justify-between gap-4 py-3"><dt className="text-muted">{label}</dt><dd className="font-display text-3xl font-extrabold tabular-nums">{value}</dd></div>
+            <div key={label} className="flex items-baseline justify-between gap-4 py-3"><dt className="text-muted">{label}</dt><dd className="font-display text-3xl font-bold tabular-nums">{value}</dd></div>
           ))}
         </dl>
         {focused.length > 0 && <>

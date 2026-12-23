@@ -26,7 +26,7 @@ export function Horizon({ items, onMove, onOpen }: Props) {
   const chip = (t: HorizonItem) => (
     <button key={t.id} className="chip panel grid w-full gap-1.5 p-2 text-left text-sm font-semibold" draggable data-chip={t.id} onDragStart={(e) => { e.dataTransfer.setData("text/plain", t.id); e.dataTransfer.effectAllowed = "move"; }} onClick={() => onOpen?.(t.id)}>
       <PriorityBars level={t.priority} />
-      <span className="line-clamp-3 break-words">{t.title}</span>
+      <span className="line-clamp-3 hyphens-auto break-words">{t.title}</span>
     </button>
   );
   const shelf = (label: string, list: HorizonItem[], hint: string) => list.length > 0 && (
@@ -38,7 +38,7 @@ export function Horizon({ items, onMove, onOpen }: Props) {
 
   return (
     <section className="horizon overflow-hidden rounded-2xl border border-line bg-surface text-ink" aria-label="Workload for the next ten days">
-      <h2 className="bg-hero px-5 pt-5 text-2xl font-extrabold text-hero-ink sm:text-3xl" aria-live="polite">{top ? `${heavy === days[0] ? "Today" : nameOf(heavy, "long")} is your heaviest day` : "The next ten days are clear"}</h2>
+      <h2 className="bg-hero px-5 pt-5 text-2xl font-medium text-hero-ink sm:text-3xl" aria-live="polite">{top ? `${heavy === days[0] ? "Today" : nameOf(heavy, "long")} is your heaviest day` : "The next ten days are clear"}</h2>
       {/* The day columns scroll sideways inside this box on small screens. */}
       <div className="overflow-x-auto" tabIndex={0} role="group" aria-label="Days, scroll sideways for more">
         <div className="min-w-[65rem]">

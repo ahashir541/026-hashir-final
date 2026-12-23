@@ -1,15 +1,28 @@
 import { useSyncExternalStore } from "react";
-import type { priorities, statuses } from "./config";
+import type { colors, kinds, periods, priorities, repeats, statuses } from "./config";
 
 // The frontend talks only to the Express API. It never connects to the database.
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000").replace(/\/$/, "");
 
 export type Status = (typeof statuses)[number];
-export type TaskInput = { title: string; description: string; priority: (typeof priorities)[number]; dueDate: string; status?: Status };
+export type TaskInput = { title: string; description: string; priority: (typeof priorities)[number]; dueDate: string; status?: Status; kind: (typeof kinds)[number]; courseId: string | null; repeats: (typeof repeats)[number] };
 export type Step = { text: string; done: boolean };
-export type Task = Required<TaskInput> & { id: string; steps: Step[]; focusMinutes: number; completedAt: string | null; createdAt: string; updatedAt: string };
-export type TaskChanges = Partial<Pick<Task, "status" | "dueDate" | "steps" | "focusMinutes">>;
+export type Task = Required<TaskInput> & { id: string; steps: Step[]; focusMinutes: number; score: number | null; weight: number | null; readiness: number | null; readinessAt: string | null; source: "classroom" | "calendar" | null; link: string; completedAt: string | null; createdAt: string; updatedAt: string };
+export type TaskChanges = Partial<Pick<Task, "status" | "dueDate" | "steps" | "focusMinutes" | "score" | "weight"> & { readiness: number }>;
+export type Meeting = { day: number; start: string; end: string; room: string };
+export type CourseInput = { name: string; code: string; teacher: string; color: (typeof colors)[number]; meetings: Meeting[] };
+export type CourseChanges = { target?: number | null; attended?: number; missed?: number };
+export type Course = CourseInput & { id: string; target: number | null; attended: number; missed: number };
+export type ProfileInput = { university: string; program: string; semester: string };
+export type Profile = ProfileInput & { calendar: boolean; classroom: boolean; syncedAt: string | null; googleClientId: string };
+export type SyncResult = { added: number; updated: number; undated: number; problems: string[]; profile: Profile };
 export type PlanItem = { id: string; minutes: number; reason: string };
+export type Guide = { goal: string; steps: { title: string; how: string }[]; mistakes: string[] };
+export type Block = { id: string; start: string; end: string; text: string };
+export type Goal = { id: string; text: string; period: (typeof periods)[number]; amount: number; unit: string; how: string; contact: string };
+export type PlanInput = { name: string; startDate: string; endDate: string; blocks: Block[]; goals: Goal[] };
+export type ProgressRow = { item: string; day: string; amount: number };
+export type Plan = PlanInput & { id: string; progress: ProgressRow[] };
 export type Session = { user: { name: string; email: string }; accessToken: string; refreshToken: string };
 
 export class ApiError extends Error {
@@ -63,7 +76,7 @@ export async function send(method: string, path: string, body?: unknown, retry =
   try {
     res = await fetch(API_URL + path, {
       method,
-      headers: { ...(body ? { "Content-Type": "application/json" } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      headers: { "X-Timezone": Intl.DateTimeFormat().resolvedOptions().timeZone, ...(body ? { "Content-Type": "application/json" } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       body: body ? JSON.stringify(body) : undefined,
     });
   } catch {
@@ -84,7 +97,25 @@ export const api = {
   remove: (id: string) => json<{ message: string }>("DELETE", `/api/tasks/${id}`),
   draft: (text: string) => json<TaskInput>("POST", "/api/assistant/draft", { text }),
   steps: (title: string, description: string) => json<{ steps: string[] }>("POST", "/api/assistant/steps", { title, description }),
+  guide: (task: Pick<Task, "title" | "description" | "kind">) => json<Guide>("POST", "/api/assistant/guide", { title: task.title, description: task.description, kind: task.kind }),
+  how: (task: Pick<Task, "title" | "description" | "kind">, step: string) => json<{ how: string[] }>("POST", "/api/assistant/guide", { title: task.title, description: task.description, kind: task.kind, step }),
   plan: (minutes: number) => json<{ plan: PlanItem[] }>("POST", "/api/assistant/plan", { minutes }),
+  courses: () => json<Course[]>("GET", "/api/courses"),
+  addCourse: (course: CourseInput) => json<Course>("POST", "/api/courses", course),
+  saveCourse: (id: string, course: CourseInput) => json<Course>("PUT", `/api/courses/${id}`, course),
+  patchCourse: (id: string, changes: CourseChanges) => json<Course>("PATCH", `/api/courses/${id}`, changes),
+  removeCourse: (id: string) => json<{ message: string }>("DELETE", `/api/courses/${id}`),
+  plans: () => json<Plan[]>("GET", "/api/plans"),
+  addPlan: (plan: PlanInput) => json<Plan>("POST", "/api/plans", plan),
+  savePlan: (id: string, plan: PlanInput) => json<Plan>("PUT", `/api/plans/${id}`, plan),
+  removePlan: (id: string) => json<{ message: string }>("DELETE", `/api/plans/${id}`),
+  progress: (id: string, row: ProgressRow) => json<ProgressRow>("PUT", `/api/plans/${id}/progress`, row),
+  routine: (body: unknown) => json<{ blocks: Omit<Block, "id">[]; goals: Omit<Goal, "id" | "contact">[] }>("POST", "/api/assistant/routine", body),
+  profile: () => json<Profile>("GET", "/api/profile"),
+  saveProfile: (profile: ProfileInput) => json<Profile>("PUT", "/api/profile", profile),
+  sync: () => json<SyncResult>("POST", "/api/sync"),
+  connect: (source: "calendar" | "classroom", body: unknown) => json<SyncResult>("PUT", `/api/sync/${source}`, body),
+  disconnect: (source: "calendar" | "classroom") => json<Profile>("DELETE", `/api/sync/${source}`),
   login: (body: unknown) => json<Session>("POST", "/api/auth/login", body),
   signup: (body: unknown) => json<Session>("POST", "/api/auth/signup", body),
 };

@@ -33,7 +33,7 @@ export function StepsDialog({ task, onSave, onClose }: { task: Task; onSave: (st
   return (
     <dialog ref={dialog} onClose={onClose} className="panel m-auto w-[min(92vw,34rem)] p-6 backdrop:bg-black/50" aria-labelledby="steps-title">
       <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); run("save", () => onSave(rows.map(({ text, done }) => ({ text: text.trim(), done })).filter((s) => s.text))); }}>
-        <div><h2 id="steps-title" className="text-2xl font-extrabold">Steps</h2><p className="break-words text-muted">{task.title}</p></div>
+        <div><h2 id="steps-title" className="text-2xl font-medium">Steps</h2><p className="break-words text-muted">{task.title}</p></div>
         {rows.length ? (
           <ul className="grid gap-2">
             {rows.map((r, i) => (

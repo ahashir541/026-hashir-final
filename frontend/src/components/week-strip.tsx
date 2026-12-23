@@ -12,7 +12,7 @@ export function WeekStrip({ tasks, day, onDay }: { tasks: Task[]; day: string; o
         return (
           <button key={date} aria-pressed={chosen} onClick={() => onDay(chosen ? "" : date)} aria-label={`${when.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}, ${count} pending`} className={`day grid min-h-20 min-w-0 content-between justify-items-start rounded-xl border p-2 text-left sm:p-3 ${chosen ? "border-brand bg-brand text-brand-ink" : "border-line bg-surface"}`}>
             <span className={`text-xs sm:text-sm ${chosen ? "" : "text-muted"}`}>{i === 0 ? "Today" : when.toLocaleDateString("en-GB", { weekday: "short" })}</span>
-            <span className={`font-display text-2xl font-extrabold tabular-nums ${count || chosen ? "" : "text-muted"}`}>{count}</span>
+            <span className={`font-display text-2xl font-bold tabular-nums ${count || chosen ? "" : "text-muted"}`}>{count}</span>
           </button>
         );
       })}

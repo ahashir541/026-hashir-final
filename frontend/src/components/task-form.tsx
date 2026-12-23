@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ApiError, messageOf, type Status, type TaskInput } from "@/lib/api";
-import { priorities, statuses } from "@/lib/config";
+import { ApiError, messageOf, type Course, type Status, type TaskInput } from "@/lib/api";
+import { kinds, priorities, repeats, statuses } from "@/lib/config";
 
-type Props = { heading: string; start: TaskInput; onSave: (task: TaskInput) => Promise<void>; onClose: () => void };
+type Props = { heading: string; start: TaskInput; courses: Course[]; onSave: (task: TaskInput) => Promise<void>; onClose: () => void };
 type Errors = Partial<Record<keyof TaskInput, string>>;
 
 function validate(task: TaskInput) {
@@ -16,7 +16,7 @@ function validate(task: TaskInput) {
   return errors;
 }
 
-export function TaskForm({ heading, start, onSave, onClose }: Props) {
+export function TaskForm({ heading, start, courses, onSave, onClose }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [errors, setErrors] = useState<Errors>({});
   const [problem, setProblem] = useState("");
@@ -26,7 +26,7 @@ export function TaskForm({ heading, start, onSave, onClose }: Props) {
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget, data = new FormData(form), read = (name: string) => String(data.get(name) ?? "").trim();
-    const task: TaskInput = { title: read("title"), description: read("description"), priority: read("priority") as TaskInput["priority"], dueDate: read("dueDate"), status: read("status") as Status };
+    const task: TaskInput = { title: read("title"), description: read("description"), priority: read("priority") as TaskInput["priority"], dueDate: read("dueDate"), status: read("status") as Status, kind: read("kind") as TaskInput["kind"], courseId: read("courseId") || null, repeats: read("repeats") as TaskInput["repeats"] };
     const found = validate(task);
     setErrors(found);
     setProblem("");
@@ -47,9 +47,14 @@ export function TaskForm({ heading, start, onSave, onClose }: Props) {
   return (
     <dialog ref={dialog} onClose={onClose} className="panel m-auto w-[min(92vw,32rem)] p-6 backdrop:bg-black/50" aria-labelledby="form-title">
       <form onSubmit={submit} noValidate className="grid gap-4">
-        <h2 id="form-title" className="text-2xl font-extrabold">{heading}</h2>
+        <h2 id="form-title" className="text-2xl font-medium">{heading}</h2>
         <div className="grid gap-1"><label htmlFor="task-title" className="font-semibold">Title</label><input {...mark("title")} className="field" dir="auto" autoFocus defaultValue={start.title} />{note("title")}</div>
         <div className="grid gap-1"><label htmlFor="task-description" className="font-semibold">Description (optional)</label><textarea {...mark("description")} className="field" dir="auto" rows={3} defaultValue={start.description} />{note("description")}</div>
+        <div className="grid gap-4 sm:grid-cols-[1fr_1.3fr_1fr]">
+          <div className="grid min-w-0 content-start gap-1"><label htmlFor="task-kind" className="font-semibold">Type</label><select {...mark("kind")} className="field" defaultValue={start.kind}>{kinds.map((k) => <option key={k} value={k}>{k === "Paper" ? "Paper (exam)" : k}</option>)}</select></div>
+          <div className="grid min-w-0 content-start gap-1"><label htmlFor="task-courseId" className="font-semibold">Course</label><select {...mark("courseId")} className="field" defaultValue={start.courseId ?? ""}><option value="">No course</option>{courses.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>{note("courseId")}</div>
+          <div className="grid min-w-0 content-start gap-1"><label htmlFor="task-repeats" className="font-semibold">Repeats</label><select {...mark("repeats")} className="field" defaultValue={start.repeats}>{repeats.map((r) => <option key={r}>{r}</option>)}</select></div>
+        </div>
         <div className="grid gap-4 sm:grid-cols-[1.3fr_1fr_1fr]">
           <div className="grid min-w-0 content-start gap-1"><label htmlFor="task-dueDate" className="font-semibold">Due date</label><input {...mark("dueDate")} type="date" className="field" defaultValue={start.dueDate} />{note("dueDate")}</div>
           <div className="grid min-w-0 content-start gap-1"><label htmlFor="task-priority" className="font-semibold">Priority</label><select {...mark("priority")} className="field" defaultValue={start.priority}>{priorities.map((p) => <option key={p}>{p}</option>)}</select></div>

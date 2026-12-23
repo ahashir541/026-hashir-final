@@ -18,7 +18,7 @@ export function AuthForm({ startWithSignup }: { startWithSignup: boolean }) {
     setError("");
     try {
       saveSession(await (signup ? api.signup(form) : api.login(form)));
-      router.push("/tasks");
+      router.push(signup ? "/connect" : "/tasks");
     } catch (e) {
       setError(messageOf(e));
       setBusy(false);
@@ -26,8 +26,8 @@ export function AuthForm({ startWithSignup }: { startWithSignup: boolean }) {
   }
 
   return (
-    <form onSubmit={submit} className="panel grid gap-4 p-6">
-      <h1 className="text-2xl font-extrabold">{signup ? "Create your account" : "Sign in"}</h1>
+    <form method="post" onSubmit={submit} className="panel grid gap-4 p-6">
+      <h1 className="text-2xl font-medium">{signup ? "Create your account" : "Sign in"}</h1>
       {signup && <label className="grid gap-1 font-medium">Full name<input name="name" className="field" autoComplete="name" required minLength={2} maxLength={80} /></label>}
       <label className="grid gap-1 font-medium">Email<input name="email" type="email" className="field" autoComplete="email" required /></label>
       <label className="grid gap-1 font-medium">Password{signup && " (8 characters or more)"}<input name="password" type="password" className="field" autoComplete={signup ? "new-password" : "current-password"} required minLength={signup ? 8 : 1} maxLength={72} /></label>

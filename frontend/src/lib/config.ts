@@ -1,28 +1,26 @@
 // Colour schemes people can choose. The first is the default; colours are in globals.css.
 export const themes = [
-  ["forest", "Forest"],
-  ["ocean", "Ocean"],
-  ["berry", "Berry"],
-  ["marigold", "Marigold"],
+  ["sky", "Blue"],
+  ["meadow", "Green"],
+  ["blossom", "Pink"],
+  ["sunrise", "Orange"],
 ] as const;
 
 export const app = {
   name: "Student Task Tracker",
-  tagline: "Know what is due before it is late.",
-  description: "Keep assignments, quizzes and lab work in one list. Tick them off with one click, or say a new task out loud.",
+  tagline: "Every course. Every deadline. One place.",
+  description: "For students at any university. Add your courses, bring in your university calendar, and see each assignment and paper before it is due.",
   home: {
-    previewTitle: "This week",
-    preview: [
-      ["Submit the lab report", "Due today, high priority"],
-      ["Revise SQL joins", "Quiz on Friday"],
-      ["Finish calculus set 6", "Questions 4 to 12"],
-      ["Return library books", "Before the holidays"],
+    notes: [
+      { title: "Database Systems", color: "lime", items: ["Submit the lab report", "Revise SQL joins"] },
+      { title: "Calculus II", color: "sky", items: ["Finish problem set 6", "Read chapter four"] },
+      { title: "Contract Law paper", color: "coral", items: ["Offer and acceptance", "Past paper, one hour"] },
     ],
-    stepsTitle: "From “I forgot” to “already done”",
+    stepsTitle: "Set up once, then just study",
     steps: [
-      ["Write it or say it", "One sentence is enough. The form fills itself in and you check it."],
-      ["Break it up", "Ask for steps, change them to suit you, and tick them off as you go."],
-      ["Finish with one click", "Press the button or drag the card across. Changed your mind? Move it back."],
+      ["Add your courses", "Name your university and give each course a notebook."],
+      ["Bring in your work", "Paste the calendar link from Moodle, Canvas or Google Calendar. New deadlines arrive by themselves. You can also type or say them."],
+      ["Answer one question a day", "Before a paper, the tracker asks how ready you are and shows what is left to revise."],
     ],
     voice: {
       title: "Ask out loud",
@@ -34,8 +32,8 @@ export const app = {
     horizonText: "The Horizon turns your next ten days into a landscape. A high hill is a heavy day, so spread the work before it arrives.",
     featuresTitle: "Built for a full semester",
     features: [
-      ["Capture", "Add form with checks", "One sentence to a filled form", "Voice in English, Urdu and Hindi", "Private accounts or a guest list"],
-      ["Plan", "Workload Horizon", "Drag to a new day", "Seven-day strip", "Search and status filter", "Steps suggested by AI", "Study plan for the time you have"],
+      ["Capture", "Add form with checks", "One sentence to a filled form", "Voice in English, Urdu and Hindi", "Work from your university calendar", "Private accounts or a guest list"],
+      ["Plan", "A notebook for each course", "Paper countdown and readiness", "Workload Horizon", "Drag to a new day", "Seven-day strip", "Search and status filter", "Steps suggested by AI", "Study plan for the time you have"],
       ["Finish", "Done or Pending in one click", "Drag across the board", "Focus timer", "Undo", "Keyboard commands", "Edit and safe delete"],
       ["Look back", "Pending count", "Daily streak", "Twelve-week activity map", "On-time rate", "Focus time per task", "CSV export"],
     ],
@@ -44,5 +42,10 @@ export const app = {
   assistantPrompts: ["What should I do first?", "What is overdue?", "Plan my next three days"],
 };
 
+export const kinds = ["Assignment", "Quiz", "Paper", "Project", "Other"] as const;
+export const periods = ["Daily", "Weekly", "Monthly", "Whole plan"] as const;
+export const repeats = ["Never", "Daily", "Weekly", "Monthly"] as const;
+export const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+export const colors = ["sky", "coral", "lime", "violet", "amber", "pink"] as const;
 export const priorities = ["Low", "Medium", "High"] as const;
 export const statuses = ["Pending", "Done"] as const;

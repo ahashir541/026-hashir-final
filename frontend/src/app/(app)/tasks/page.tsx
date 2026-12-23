@@ -3,6 +3,7 @@ import { TaskPage } from "@/components/task-page";
 
 export const metadata: Metadata = { title: "Tasks | Student Task Tracker" };
 
-export default function Page() {
-  return <TaskPage />;
+export default async function Page({ searchParams }: { searchParams: Promise<{ course?: string }> }) {
+  const { course = "" } = await searchParams;
+  return <TaskPage key={course} course={course} />;
 }

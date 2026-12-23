@@ -60,7 +60,7 @@ export function Chat() {
   return (
     <div className="mx-auto flex h-[calc(100dvh-10rem)] min-h-96 max-w-3xl flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-4xl font-extrabold">Assistant</h1>
+        <h1 className="text-4xl font-medium">Assistant</h1>
         <div className="flex gap-2">
           <select className="field w-32" aria-label="Voice language" value={language} onChange={(e) => setLanguage(e.target.value)}>
             {languages.map(([code, label]) => <option key={code} value={code}>{label}</option>)}

@@ -8,6 +8,9 @@ export function isoDay(offset = 0) {
   return isoOf(d);
 }
 
+/** Whole days from today: 0 is today, negative is past. */
+export const daysUntil = (date: string) => Math.round((Date.parse(date) - Date.parse(isoDay())) / 864e5);
+
 export function dueText(dueDate: string) {
   if (dueDate === isoDay()) return "Due today";
   if (dueDate === isoDay(1)) return "Due tomorrow";

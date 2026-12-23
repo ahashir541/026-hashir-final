@@ -40,6 +40,10 @@ export function useTasks() {
     }
   }, [put]);
 
+  // Tells the reminders in the header that the list changed.
+  useEffect(() => { if (tasks) window.dispatchEvent(new CustomEvent("tasks", { detail: tasks })); }, [tasks]);
+
   const retry = () => { setLoadError(""); load(); };
-  return { tasks, loadError, retry, put, drop, change };
+  const reload = useCallback(() => { load(true); }, [load]);
+  return { tasks, loadError, retry, reload, put, drop, change };
 }

@@ -21,7 +21,7 @@ export function DeleteDialog({ task, onDelete, onClose }: { task: Task; onDelete
   }
   return (
     <dialog ref={dialog} onClose={onClose} className="panel m-auto w-[min(92vw,26rem)] p-6 backdrop:bg-black/50" aria-labelledby="delete-title">
-      <h2 id="delete-title" className="text-2xl font-extrabold">Delete this task?</h2>
+      <h2 id="delete-title" className="text-2xl font-medium">Delete this task?</h2>
       <p className="mt-2 break-words">“{task.title}” will be removed. This cannot be undone.</p>
       {problem && <p role="alert" className="mt-3 text-danger">{problem}</p>}
       <div className="mt-6 flex justify-end gap-2">
