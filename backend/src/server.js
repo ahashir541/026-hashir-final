@@ -2,6 +2,8 @@ import cors from "cors";
 import express from "express";
 import { config } from "./config.js";
 import { errorHandler, notFound } from "./middleware/errors.js";
+import { findUser } from "./middleware/user.js";
+import { auth } from "./routes/auth.js";
 import { tasks } from "./routes/tasks.js";
 
 const app = express();
@@ -11,7 +13,8 @@ app.use(cors({ origin: config.frontendUrls }));
 app.use(express.json({ limit: "100kb" }));
 
 app.get("/", (req, res) => res.json({ message: "Student Task Tracker API is running", tasks: "/api/tasks" }));
-app.use("/api/tasks", tasks);
+app.use("/api/auth", auth);
+app.use("/api/tasks", findUser, tasks);
 app.use(notFound);
 app.use(errorHandler);
 
