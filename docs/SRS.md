@@ -23,7 +23,7 @@ Prepared by Syed Hashir Ali, roll number 026. Course: Web Technologies Lab, Fina
 | FR-8 | Loading and error states | "Loading…" shows while waiting; a failed call shows a message and Try again |
 | FR-9 | Account through the API | A signed-in student sees only their own tasks |
 | FR-10 | Drag a task between Pending and Done | Same result as the button |
-| FR-11 | Write or say a task in one sentence | The form is filled in for the student to check before saving |
+| FR-11 | Say or type what to do in one sentence | Tasks are added, changed or finished, with Undo; without a day the form opens; a deletion asks first; nothing changes when no task matches |
 | FR-12 | Ask the assistant about tasks by text or voice | The answer uses the student's own tasks |
 | FR-13 | Show the workload of the next ten days as a landscape | The heaviest day is named; dragging a task to another day saves the new date |
 | FR-14 | Undo a status or day change | The old value is saved again |
@@ -79,7 +79,7 @@ Other tables: `student_profiles` (university details), `courses` (name, class ti
 | PUT, PATCH | /api/tasks/:id | 200 | 400, 401, 404, 500 |
 | DELETE | /api/tasks/:id | 200 | 401, 404, 500 |
 | POST | /api/auth/signup, /login, /refresh | 201, 200 | 400, 401, 409, 500 |
-| POST | /api/assistant, and /draft, /steps, /guide, /plan, /routine under it | 200 | 400, 429, 502, 503 |
+| POST | /api/assistant, and /command, /draft, /steps, /guide, /plan, /routine under it | 200 | 400, 429, 502, 503 |
 | GET, POST, PUT, PATCH, DELETE | /api/courses | 200, 201 | 400, 401, 404 |
 | GET, POST, PUT, DELETE | /api/plans, and PUT /api/plans/:id/progress | 200, 201 | 400, 401, 404 |
 | GET, PUT | /api/profile | 200 | 400, 401 |

@@ -41,7 +41,7 @@ A task tracker for students of any university. The link opens straight on the ta
 
 **Everywhere**
 
-20. One sentence, typed or spoken, fills the form
+20. Assistant bar: type or say what to do, in English, Urdu, Hindi or Roman Urdu. It adds, edits, finishes and reopens tasks, opens pages and answers questions; a deletion always asks first
 21. Assistant that answers from your own tasks, by text or voice
 22. Reminders, and a calendar file with alarms
 23. Installable on Android, iPhone and computer
@@ -100,6 +100,6 @@ These need a login token, and answer 401 without one:
 | `/api/profile` | GET, PUT | University details |
 | `/api/sync`, `/api/sync/calendar`, `/api/sync/classroom` | POST, PUT, DELETE | Outside deadlines |
 
-The assistant uses `POST /api/assistant`, `/draft`, `/steps`, `/guide`, `/plan` and `/routine`.
+The assistant uses `POST /api/assistant`, `/command`, `/draft`, `/steps`, `/guide`, `/plan` and `/routine`.
 
 Without a login token the API uses a shared guest list. `POST /api/auth/signup` and `/api/auth/login` return a token for a private list; a wrong or expired token gives 401.
