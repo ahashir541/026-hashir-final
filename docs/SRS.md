@@ -42,6 +42,7 @@ Prepared by Syed Hashir Ali, roll number 026. Course: Web Technologies Lab, Fina
 | FR-27 | Priority matrix | Each pending task is in exactly one of four boxes |
 | FR-28 | Routine with timings and targets | Progress is saved per day; days outside the plan are refused |
 | FR-29 | Reminders and a calendar file | Overdue tasks and tasks due soon are listed; the file has an alarm for each |
+| FR-31 | Suggested priority | A priority and its reason appear after the title and day are filled in; the student's choice changes only when they press Use |
 | FR-30 | Personal look, and installing the app | Choices stay after a reload; the browser offers to install |
 
 ## 4. Non-functional requirements
@@ -79,7 +80,7 @@ Other tables: `student_profiles` (university details), `courses` (name, class ti
 | PUT, PATCH | /api/tasks/:id | 200 | 400, 401, 404, 500 |
 | DELETE | /api/tasks/:id | 200 | 401, 404, 500 |
 | POST | /api/auth/signup, /login, /refresh | 201, 200 | 400, 401, 409, 500 |
-| POST | /api/assistant, and /command, /draft, /steps, /guide, /plan, /routine under it | 200 | 400, 429, 502, 503 |
+| POST | /api/assistant, and /command, /draft, /priority, /steps, /guide, /plan, /routine under it | 200 | 400, 429, 502, 503 |
 | GET, POST, PUT, PATCH, DELETE | /api/courses | 200, 201 | 400, 401, 404 |
 | GET, POST, PUT, DELETE | /api/plans, and PUT /api/plans/:id/progress | 200, 201 | 400, 401, 404 |
 | GET, PUT | /api/profile | 200 | 400, 401 |

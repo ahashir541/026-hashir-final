@@ -35,19 +35,20 @@ A task tracker for students of any university. The link opens straight on the ta
 14. Workload Horizon: the next ten days as hills; drag a task to another day
 15. Priority matrix: do now, schedule, finish quickly, later
 16. Tasks that repeat daily, weekly or monthly
-17. Steps inside a task, and "How do I do this?" advice
-18. Focus timer and a study plan for the time you have
-19. Streak, twelve-week activity map, on-time rate and focus time
+17. Priority suggested by AI, with the reason; the student decides
+18. Steps inside a task, and "How do I do this?" advice
+19. Focus timer and a study plan for the time you have
+20. Streak, twelve-week activity map, on-time rate and focus time
 
 **Everywhere**
 
-20. Assistant bar: type or say what to do, in English, Urdu, Hindi or Roman Urdu. It adds, edits, finishes and reopens tasks, opens pages and answers questions; a deletion always asks first
-21. Assistant that answers from your own tasks, by text or voice
-22. Reminders, and a calendar file with alarms
-23. Installable on Android, iPhone and computer
-24. Make it yours: colours, text size, spacing, first view and what the page shows
-25. Undo, drag and drop, Ctrl+K commands, CSV export
-26. Private accounts, or a shared guest list
+21. Assistant bar: type or say what to do, in English, Urdu, Hindi or Roman Urdu. It adds, edits, finishes and reopens tasks, opens pages and answers questions; a deletion always asks first
+22. Assistant that answers from your own tasks, by text or voice
+23. Reminders, and a calendar file with alarms
+24. Installable on Android, iPhone and computer
+25. Make it yours: colours, text size, spacing, first view and what the page shows
+26. Undo, drag and drop, Ctrl+K commands, CSV export
+27. Private accounts, or a shared guest list
 
 - `frontend/`: Next.js. Talks only to the API.
 - `backend/`: Node.js + Express REST API. The only part that connects to the database.
@@ -100,6 +101,6 @@ These need a login token, and answer 401 without one:
 | `/api/profile` | GET, PUT | University details |
 | `/api/sync`, `/api/sync/calendar`, `/api/sync/classroom` | POST, PUT, DELETE | Outside deadlines |
 
-The assistant uses `POST /api/assistant`, `/command`, `/draft`, `/steps`, `/guide`, `/plan` and `/routine`.
+The assistant uses `POST /api/assistant`, `/command`, `/draft`, `/priority`, `/steps`, `/guide`, `/plan` and `/routine`.
 
 Without a login token the API uses a shared guest list. `POST /api/auth/signup` and `/api/auth/login` return a token for a private list; a wrong or expired token gives 401.

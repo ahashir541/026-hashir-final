@@ -25,6 +25,7 @@ export type ProgressRow = { item: string; day: string; amount: number };
 export type Plan = PlanInput & { id: string; progress: ProgressRow[] };
 /** What the assistant understood. The app does it through the normal endpoints. */
 export type AiAction = { do: "add"; task: TaskInput } | { do: "change"; id: string; changes: Partial<TaskInput> } | { do: "delete"; id: string } | { do: "open"; page: string };
+export type Hint = { priority: (typeof priorities)[number]; reason: string };
 export type Session = { user: { name: string; email: string }; accessToken: string; refreshToken: string };
 
 export class ApiError extends Error {
@@ -98,6 +99,7 @@ export const api = {
   patch: (id: string, changes: TaskChanges | Partial<TaskInput>) => json<Task>("PATCH", `/api/tasks/${id}`, changes),
   remove: (id: string) => json<{ message: string }>("DELETE", `/api/tasks/${id}`),
   command: (text: string) => json<{ actions: AiAction[]; reply: string }>("POST", "/api/assistant/command", { text }),
+  priority: (task: Pick<TaskInput, "title" | "description" | "kind" | "dueDate">) => json<Hint>("POST", "/api/assistant/priority", task),
   draft: (text: string) => json<TaskInput>("POST", "/api/assistant/draft", { text }),
   steps: (title: string, description: string) => json<{ steps: string[] }>("POST", "/api/assistant/steps", { title, description }),
   guide: (task: Pick<Task, "title" | "description" | "kind">) => json<Guide>("POST", "/api/assistant/guide", { title: task.title, description: task.description, kind: task.kind }),
